@@ -46,7 +46,9 @@ The new Headerly draft has been created after the user enabled two-step verifica
 
 Distribution is free, public and available in all regions. The existing publisher non-trader selection was left unchanged.
 
-The dashboard's only reported submission blocker was the unverified publisher contact email. The official verification email was opened in the publisher's signed-in Gmail account, and the dashboard confirmed that the contact email is now verified. Before the final review submission could be completed, the Mac locked. **Headerly has not yet been submitted for review.** Resume at the item's status page after unlocking, recheck the submission button and submit for review.
+The publisher contact email was verified through the official email link. **Headerly 1.6.0 was submitted for review on December 1, 2026.** The dashboard displayed the confirmation “待审核” and stated that the item had been submitted for compliance review. Automatic publication after approval is enabled.
+
+Chrome warned that access to all websites may require an in-depth review. The existing permissions are needed for user-configured header changes across HTTP/HTTPS sites, and their purpose is documented in the submission. The warning was acknowledged and submission completed. The extension is awaiting review, not yet publicly released.
 
 ## Official requirements checked
 
