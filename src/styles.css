@@ -1,0 +1,46 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+@theme inline {
+  --color-background:var(--background);--color-foreground:var(--foreground);
+  --color-card:var(--card);--color-card-foreground:var(--foreground);
+  --color-popover:var(--popover);--color-popover-foreground:var(--foreground);
+  --color-primary:var(--primary);--color-primary-foreground:var(--primary-foreground);
+  --color-secondary:var(--secondary);--color-secondary-foreground:var(--foreground);
+  --color-muted:var(--muted);--color-muted-foreground:var(--muted-foreground);
+  --color-accent:var(--accent);--color-accent-foreground:var(--foreground);
+  --color-destructive:var(--destructive);--color-border:var(--border);
+  --color-input:var(--input);--color-ring:var(--ring);
+  --radius-sm:calc(var(--radius) - 4px);--radius-md:calc(var(--radius) - 2px);
+  --radius-lg:var(--radius);--radius-xl:calc(var(--radius) + 4px);
+  --font-sans:-apple-system,BlinkMacSystemFont,"PingFang SC","Segoe UI",sans-serif;
+  --font-mono:"SFMono-Regular",Consolas,"Liberation Mono",monospace;
+}
+:root {
+  color-scheme:light;--background:#fafaf9;--foreground:#202020;--card:#ffffff;--popover:#ffffff;
+  --primary:#202020;--primary-foreground:#fafafa;--secondary:#f0f0ee;--muted:#f2f2f0;
+  --muted-foreground:#73736f;--accent:#f1f1ef;--destructive:#cc2935;
+  --border:#e5e5e1;--input:#d9d9d5;--ring:transparent;--radius:1.125rem;
+  --radius-dialog:1.5rem;--radius-check:.375rem;
+}
+@layer base {
+  * {@apply border-border;}
+  html,body,#root {width:500px;height:560px;margin:0;overflow:hidden;}
+  body {@apply bg-background font-sans text-foreground antialiased;}
+  button:not(:disabled),[role=menuitem]:not([data-disabled]),[role=option]:not([data-disabled]) {cursor:pointer;}
+}
+.header-grid {display:grid;grid-template-columns:16px minmax(0,1fr) minmax(0,1.1fr) 28px;gap:8px;align-items:center;}
+.filter-grid {display:grid;grid-template-columns:16px 53px minmax(0,1fr) 28px;gap:8px;align-items:center;}
+.popup-scroll {scrollbar-width:thin;scrollbar-color:#d5d5ce transparent;scroll-padding:12px;}
+.wordmark {width:118px;height:20px;}
+.workspace {gap:4px;padding:10px 12px 12px 0;background:#f1f1ee;}
+.editor-pane {overflow:hidden;border:1px solid var(--border);border-radius:24px;background:var(--background);box-shadow:0 1px 3px #00000004;}
+/* Global component theme: generous radii; focus uses a tonal change, never a ring. */
+button[data-variant] {border-radius:999px;}
+[data-slot="checkbox"] {border-radius:var(--radius-check);}
+[data-slot="checkbox"][data-state="indeterminate"] {background:var(--primary);border-color:var(--primary);color:var(--primary-foreground);}
+[data-slot="dialog-content"] {border-radius:var(--radius-dialog);}
+[data-sonner-toast] {border-radius:var(--radius)!important;}
+:where(input,textarea,button,a,[tabindex]):focus-visible {outline:none;}
+:where(input,textarea,button):focus-visible:not(:disabled) {filter:brightness(.96);}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;}}

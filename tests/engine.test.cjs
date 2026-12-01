@@ -1,0 +1,36 @@
+const {test}=require('node:test');
+const assert=require('node:assert/strict');
+const C=require('../outputs/extension/core.js');
+const Engine=require('../outputs/extension/engine.js');
+function fake(){
+  const data={local:{},session:{},rules:[],fail:false};
+  const storage=kind=>({get:async key=>C.clone({[key]:data[kind][key]??null}),set:async obj=>Object.assign(data[kind],C.clone(obj)),setAccessLevel:async()=>{}});
+  const api={storage:{local:storage('local'),session:storage('session')},action:{setBadgeText:async()=>{},setBadgeBackgroundColor:async()=>{},setTitle:async()=>{}},tabs:{get:async id=>{if(id===999)throw Error('No tab');return {id}}},declarativeNetRequest:{isRegexSupported:async()=>({isSupported:true}),getSessionRules:async()=>C.clone(data.rules),updateSessionRules:async({addRules})=>{if(data.fail){data.fail=false;throw Error('browser rejection')}data.rules=C.clone(addRules)}}};
+  return {api,data};
+}
+async function setup(){const f=fake(),e=new Engine(f.api);await e.init();return {...f,e};}
+test('draft is saved but not applied; apply is browser-confirmed',async()=>{
+  const {e,data}=await setup();const s=C.clone(e.state);s.profiles[0].request=[C.row('X-Test','one')];
+  await e.update(s,false,e.state.revision);assert.equal(data.rules.length,0);
+  const r=await e.update(s,true,e.state.revision);assert(r.ok);assert.equal(data.rules[0].action.requestHeaders[0].value,'one');
+});
+test('invalid edit preserves last applied snapshot including pause toggle',async()=>{
+  const {e,data}=await setup(),s=C.clone(e.state);s.profiles[0].request=[C.row('X-Test','one')];await e.update(s,true,e.state.revision);
+  s.profiles[0].request[0].name='bad name';await e.update(s,true,e.state.revision);assert.equal(data.rules[0].action.requestHeaders[0].header,'x-test');assert.match(e.state.profiles[0].error,/合法/);
+  s.paused=true;await e.update(s,true,e.state.revision);assert.equal(data.rules.length,0);
+});
+test('stale writers cannot overwrite later state and browser rejects atomically',async()=>{
+  const {e,data}=await setup(),s=C.clone(e.state);s.profiles[0].request=[C.row('X-Test','one')];await e.update(s,true,e.state.revision);
+  assert((await e.update(s,true,0)).conflict);const before=C.clone(data.rules);s.profiles[0].request[0].value='two';data.fail=true;
+  assert.equal((await e.update(s,true,e.state.revision)).ok,false);assert.deepEqual(data.rules,before);assert.equal(e.state.profiles[0].request[0].value,'two');assert.equal(e.state.profiles[0].committed.request[0].value,'one');
+});
+test('tab closure clears rules and cannot switch scope to all tabs',async()=>{
+  const {e,data}=await setup(),s=C.clone(e.state);s.profiles[0].request=[C.row('X-Test','one')];s.profiles[0].tabOnly=true;s.profiles[0].tabId=12;
+  await e.update(s,true,e.state.revision);await e.tabRemoved(12);assert.equal(data.rules.length,0);assert(e.state.paused);assert(e.state.profiles[0].tabOnly);assert.equal(e.state.profiles[0].tabId,null);
+});
+test('worker restart restores session secrets, browser restart only ordinary rows',async()=>{
+  const {e,data,api}=await setup(),s=C.clone(e.state);s.profiles[0].request=[C.row('X-Test','one'),C.row('Authorization','SECRET')];await e.update(s,true,e.state.revision);
+  assert(!JSON.stringify(data.local).includes('SECRET'));
+  const worker=new Engine(api);await worker.init();assert.equal(data.rules[0].action.requestHeaders.length,2);
+  data.session={};data.rules=[];const restart=new Engine(api);await restart.init();assert.equal(data.rules[0].action.requestHeaders.length,1);assert.equal(restart.state.profiles[0].request[1].enabled,false);
+});
