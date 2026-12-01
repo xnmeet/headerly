@@ -1,0 +1,105 @@
+/* Canonical English messages stay in state; translate only at presentation boundaries. */
+((root)=>{
+  const KEY='headerly.locale';
+  const zh={
+    'Request':'请求','Response':'响应','Cookie':'Cookie','Filters':'过滤器',
+    'Request header':'请求头','Response header':'响应头','Filter':'过滤器',
+    'Name':'名称','Value':'值','Not required':'无需填写','Note':'备注','Note (optional)':'备注（选填）',
+    'Set':'设置','Append':'追加','Remove':'移除','append':'追加','remove':'移除',
+    'Add':'添加','Add items':'添加项目','Add request':'添加请求','Add response':'添加响应','Add cookie':'添加 Cookie',
+    'Add request header':'添加请求头','Add response header':'添加响应头','Add filter':'添加过滤器',
+    'Include URL':'包含 URL','Exclude URL':'排除 URL','Method':'请求方法','Resource':'资源类型',
+    'All sites':'所有网站','Current tab only':'仅当前标签页','Remove tab restriction':'取消标签页限制','Limit to current tab':'限制到当前标签页',
+    'Page':'页面','Subframe':'子框架','Image':'图片','Script':'脚本','Stylesheet':'样式表','Font':'字体','Media':'媒体','Other':'其他',
+    'Object':'对象','Ping':'跟踪请求','CSP report':'CSP 报告','Web bundle':'网页资源包',
+    'Hide value':'隐藏值','Show value':'显示值','Edit note':'编辑备注','Edit operation & note':'编辑操作与备注','Delete row':'删除此行',
+    'Close row actions':'关闭行操作','Delete filter':'删除过滤器','Recent':'最近使用','Recent header names':'最近使用的请求头名称',
+    'Profiles':'配置列表','New profile':'新建配置','Profile settings':'配置设置','Profile actions':'配置操作','Profile name':'配置名称',
+    'Default':'默认配置','Profile':'配置',' copy':' 副本','Rename…':'重命名…','Duplicate profile':'复制配置','Delete profile…':'删除配置…',
+    'Rename profile':'重命名配置','Delete profile?':'删除配置？','Reset all profiles?':'重置所有配置？',
+    'Used to identify this profile. Header rules stay unchanged.':'用于识别当前配置，不影响已设置的规则。',
+    'Switches to another profile. Deleting the last profile creates an empty default.':'删除后切换到其他配置；删除最后一份配置后将创建空白默认配置。',
+    'Removes all profiles and rules, then creates an empty default.':'移除所有配置和规则，并创建空白默认配置。',
+    'Cancel':'取消','Save name':'保存名称','Reset':'重置','Delete':'删除','Close':'关闭','Close notification':'关闭通知','Notifications':'通知',
+    'More actions':'更多操作','Import, export & help':'导入、导出与帮助','Export profile…':'导出配置…','Import profiles…':'导入配置…',
+    'Help':'帮助','Reset all profiles':'重置所有配置','Back to editor':'返回编辑器','Back':'返回','Import profiles':'导入配置','Export profile':'导出配置',
+    'Paste Headerly JSON. Imported profiles stay paused until you enable them.':'粘贴 Headerly JSON。导入的配置默认暂停，启用后才会生效。',
+    'Sensitive values are removed and their rows disabled. Select the JSON to copy a backup.':'敏感值已移除，对应行已停用。选择 JSON 后可复制备份。',
+    'JSON · Headerly schema 4':'JSON · Headerly 格式 4','Profile JSON':'配置 JSON',
+    'Tab bindings are not exported. ModHeader JSON is not supported.':'不导出标签页绑定，暂不支持 ModHeader JSON。',
+    'Select JSON':'选择 JSON','Import and pause':'导入并暂停','Selected. Press Ctrl / Cmd + C to copy.':'已选中，按 Ctrl / Cmd + C 复制。','Imported. All changes are paused.':'已导入，所有修改已暂停。',
+    'Loading…':'正在加载…','Updating':'正在更新','Enabled':'已启用','Paused':'已暂停','Resume all changes':'恢复所有修改','Pause all changes':'暂停所有修改',
+    'Applying…':'正在应用…','Editing · press Enter to apply':'正在编辑，按 Enter 应用','Not applied · previous rules retained':'未应用，已保留之前的规则','Paused · edits are still saved':'已暂停，编辑仍会保存',
+    'Language':'语言','Follow browser':'跟随浏览器',
+    'Editing':'编辑','Selection and scope':'选择与范围','Row actions':'行操作','Storage and privacy':'存储与隐私','Web preview':'网页预览','Network scope':'网络范围',
+    'Enter a name and value, then press Enter or leave the row. Changes affect new requests; refresh existing pages manually.':'填写名称和值，按 Enter 或离开该行后应用。修改仅影响后续请求，已有页面请手动刷新。',
+    'Section checkboxes select all rows and show mixed selection. Current tab binds to the active page and pauses when it closes. Include rules match any; exclusions take priority.':'分区勾选框支持全选和半选。当前标签页关闭后自动暂停。包含条件满足任一项即可，排除条件优先。',
+    'Enabled Cookie rows replace the entire Cookie request header for matching requests. They do not change the browser cookie store. To retain an existing cookie in those requests, include it as a row.':'已启用的 Cookie 行会替换命中请求的整条 Cookie 请求头，不修改浏览器 Cookie 存储。需要保留的 Cookie 请一并填写。',
+    'Set, append or remove a header. Empty values are valid. Unsupported append operations keep the last valid configuration.':'支持设置、追加或移除请求头。允许空值；不支持的追加操作会保留最后有效配置。',
+    'Profiles stay on this device. Authorization, Cookie, and values with Token / API Key / Secret in their names last only for this browser session. Restarting clears those values and disables their rows. No configuration or request data is uploaded.':'配置仅保存在本机。Authorization、Cookie，以及名称包含 Token / API Key / Secret 的值仅保留在当前浏览器会话，重启后清空并停用。不上传配置或请求数据。',
+    'This preview simulates interactions. Install the extension to modify real requests.':'此预览仅模拟交互。安装扩展后才能修改真实请求。',
+    'Supports HTTP and HTTPS, except protected pages. Cached and service-worker responses may bypass the network. Filters match request URLs, not the address bar.':'支持 HTTP 和 HTTPS，受保护页面除外。缓存和 Service Worker 响应可能不经过网络层。过滤器匹配请求 URL，而非地址栏。',
+    'Up to 20 profiles are supported.':'最多支持 20 份配置。','Up to 20 profiles.':'最多支持 20 份配置。','Up to 20 profiles':'最多支持 20 份配置。',
+    'Profile data is too large.':'配置数据过大。','Duplicate or empty profile ID.':'配置 ID 重复或为空。','Up to 100 rows per section.':'每个分区最多支持 100 行。',
+    'Duplicate or empty row ID.':'行 ID 重复或为空。','Invalid header operation.':'无效的请求头操作。','Up to 50 filters per profile.':'每份配置最多支持 50 条过滤条件。',
+    'Invalid filter type.':'无效的过滤类型。','Duplicate or empty filter ID.':'过滤器 ID 重复或为空。','Active profile does not exist.':'当前配置不存在。',
+    'Use a full URL starting with http://, https:// or *://. Wildcards are supported; encode international domains as Punycode.':'请填写以 http://、https:// 或 *:// 开头的完整 URL。支持通配符；国际化域名请使用 Punycode。',
+    'Enter a valid cookie name. Changes were not applied.':'请输入有效的 Cookie 名称，修改尚未应用。',
+    'Cookie values must be URL-encoded when they contain spaces, quotes, commas, semicolons, backslashes or non-ASCII text.':'Cookie 值包含空格、引号、逗号、分号、反斜杠或非 ASCII 文本时，请先进行 URL 编码。',
+    'Cookie rows support Set only.':'Cookie 行仅支持设置操作。','Duplicate cookie name. Disable one of the rows.':'Cookie 名称重复，请停用其中一行。',
+    'Select Current tab to bind a page again.':'请选择“仅当前标签页”重新绑定页面。',
+    'Enter a valid header name. Changes were not applied.':'请输入有效的请求头名称，修改尚未应用。',
+    'Header values must not contain line breaks, control characters or unencoded non-Latin-1 text.':'Header 值不能包含换行、控制字符或未经编码的非 Latin-1 文本（如中文），请先编码。',
+    'Duplicate header in this section. Disable one of the rows.':'此分区的请求头名称重复，请停用其中一行。',
+    'Use either Cookie rows or a Cookie request header, not both.':'Cookie 分区与请求区的 Cookie 头不能同时启用，请保留一种方式。',
+    'Unsupported HTTP method.':'不支持此 HTTP 方法。','Unsupported resource type.':'不支持此资源类型。',
+    'URL filter is too complex. Use fewer wildcards or filters.':'URL 过滤条件过于复杂，请减少通配符或过滤条件。',
+    'Tab binding expired. Select a tab again.':'标签页绑定已失效，请重新选择标签页。',
+    'Profile changed in another window. Reopen the popup.':'配置已在其他窗口更新，请重新打开弹窗。',
+    'Bound tab closed. Rebind a tab and resume.':'绑定的标签页已关闭，请重新绑定后恢复。',
+    'Unknown action.':'未知操作。','Could not load profiles.':'无法加载配置。','Profile changed. Reopen the popup before editing.':'配置已更新，请重新打开弹窗后编辑。',
+    'Could not save header history.':'无法保存请求头历史。','Could not save changes. Try again.':'无法保存修改，请重试。',
+    'Reload Headerly in chrome://extensions to enable Cookie editing.':'请在 chrome://extensions 重新加载 Headerly，以启用 Cookie 编辑。',
+    'Open an HTTP or HTTPS page first.':'请先打开 HTTP 或 HTTPS 页面。','Import exceeds 150 KB.':'导入内容超过 150 KB。','Expected Headerly schemaVersion 4.':'请使用 Headerly schemaVersion 4 格式。',
+    'Import would exceed 20 profiles.':'导入后将超过 20 份配置。','Incomplete profile structure.':'配置结构不完整。','Enter a profile name.':'请输入配置名称。',
+    'Invalid JSON. Check the syntax and try again.':'JSON 格式错误，请检查语法后重试。','Could not save language preference.':'无法保存语言偏好。',
+    'Profile ID':'配置 ID','Row ID':'行 ID','Header name':'请求头名称','Header value':'请求头值','Filter ID':'过滤器 ID','Filter value':'过滤条件值',
+  };
+  const detect=value=>/^zh(?:-|$)/i.test(value||'')?'zh':'en';
+  function translate(text,locale){
+    if(locale!=='zh')return text.replace(/^(\d+) filters$/,(_,n)=>`${n} ${n==='1'?'filter':'filters'}`);
+    if(Object.prototype.hasOwnProperty.call(zh,text))return zh[text];
+    let m;
+    if((m=text.match(/^(\d+) (filters?|changes applied|changes)$/)))return m[2].startsWith('filter')?`${m[1]} 条过滤条件`:`${m[1]} 项修改${m[2]==='changes applied'?'已应用':''}`;
+    if((m=text.match(/^Current tab only · (\d+) filters?$/)))return `仅当前标签页 · ${m[1]} 条过滤条件`;
+    if((m=text.match(/^(Request header|Response header|Cookie|Filter) (\d+)(?: (name|value|actions|operation|note|content))?$/)))return `${translate(m[1],locale)} ${m[2]}${m[3]?' '+({name:'名称',value:'值',actions:'操作',operation:'操作类型',note:'备注',content:'内容'}[m[3]]):''}`;
+    if((m=text.match(/^(Enable|Delete|Show|Hide|Select all) (.+)$/)))return ({Enable:'启用',Delete:'删除',Show:'显示',Hide:'隐藏','Select all':'全选'}[m[1]])+' '+translate(m[2],locale);
+    if((m=text.match(/^Switch profile: (.*)$/)))return `切换配置：${m[1]}`;
+    if((m=text.match(/^Profile (\d+)$/)))return `配置 ${m[1]}`;
+    return text;
+  }
+  const prefixes={
+    'Could not restore profiles. Paused: ':'无法恢复配置，已暂停：',
+    'Could not apply changes. Previous rules retained: ':'无法应用修改，已保留之前的规则：',
+    'Could not save header history: ':'无法保存请求头历史：',
+    'Could not save changes: ':'无法保存修改：',
+  };
+  function errorMessage(text,locale){
+    if(!text)return '';
+    if(text==='未知操作。')text='Unknown action.';
+    for(const prefix of Object.keys(prefixes))if(text.startsWith(prefix))return (locale==='zh'?prefixes[prefix]:prefix)+errorMessage(text.slice(prefix.length),locale);
+    if(locale!=='zh')return text;
+    if(zh[text])return zh[text];
+    let m;
+    if((m=text.match(/^(.*) does not support append\. Use Set instead\.$/)))return `${m[1]} 不支持追加，请使用设置操作。`;
+    if((m=text.match(/^(.*) is invalid or too long\.$/)))return `${translate(m[1],locale)}无效或过长。`;
+    if(/JSON|Unexpected token|Unexpected end/.test(text))return zh['Invalid JSON. Check the syntax and try again.'];
+    if(/No tab with id|Invalid tab ID|tab was closed/i.test(text))return '标签页已关闭或失效，请重新绑定。';
+    if(/Extension context invalidated|Receiving end does not exist|message port closed/i.test(text))return '扩展连接已失效，请重新加载扩展并打开弹窗。';
+    if(/quota|QUOTA|MAX_.*RULE/i.test(text))return '浏览器存储或规则数量已达上限，请减少配置后重试。';
+    if(/[\u3400-\u9fff]/.test(text))return text;
+    return '操作失败，请重试；若仍失败，请重新加载扩展。';
+  }
+  root.HeaderlyI18n={KEY,detect,translate,errorMessage,zh};
+  if(typeof module!=='undefined')module.exports=root.HeaderlyI18n;
+})(globalThis);

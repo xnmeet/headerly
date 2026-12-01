@@ -6,12 +6,19 @@
   class HeaderlyEngine {
     constructor(api) { this.api = api; this.state = null; this.tail = Promise.resolve(); }
     enqueue(fn) { const result = this.tail.then(fn); this.tail = result.catch(() => {}); return result; }
+    async language() {
+      const I=root.HeaderlyI18n;
+      if(!I)return 'en';
+      const saved=(await this.api.storage.local.get(I.KEY))[I.KEY];
+      return saved==='zh'||saved==='en'?saved:I.detect(this.api.i18n?.getUILanguage()||root.navigator?.language||'en');
+    }
     async badge() {
       const p = this.state.profiles.find(p => p.id === this.state.active);
       const count = this.state.paused ? 0 : (p.committed?.request.length || 0) + (p.committed?.response.length || 0);
       await this.api.action.setBadgeText({text:this.state.paused ? 'Ⅱ' : count ? String(count) : ''});
       await this.api.action.setBadgeBackgroundColor({color:this.state.paused ? '#777777' : '#d02c35'});
-      await this.api.action.setTitle({title:`Headerly · ${this.state.paused ? '已暂停' : count + ' 项修改'} · ${p.name}`});
+      const status=this.state.paused?'Paused':count+' changes',language=await this.language();
+      await this.api.action.setTitle({title:`Headerly · ${root.HeaderlyI18n?.translate(status,language)||status} · ${p.name}`});
     }
     async store(next) {
       await this.api.storage.local.set({[KEY]:C.persistent(next)});
@@ -20,7 +27,7 @@
     async replaceRules(rules) {
       for (const rule of rules) {
         const supported = await this.api.declarativeNetRequest.isRegexSupported({regex:rule.condition.regexFilter, isCaseSensitive:true, requireCapturing:false});
-        if (!supported.isSupported) throw Error('URL 过滤条件过于复杂，请减少通配符或过滤条数。');
+        if (!supported.isSupported) throw Error('URL filter is too complex. Use fewer wildcards or filters.');
       }
       const old = await this.api.declarativeNetRequest.getSessionRules();
       await this.api.declarativeNetRequest.updateSessionRules({removeRuleIds:old.map(r => r.id), addRules:rules});
@@ -30,13 +37,14 @@
       const session = (await this.api.storage.session.get(KEY))[KEY];
       const stored = session || (await this.api.storage.local.get(KEY))[KEY];
       this.state = stored || C.fresh();
+      if(!stored&&root.HeaderlyI18n)this.state.profiles[0].name=root.HeaderlyI18n.translate('Default',await this.language());
       try {
         const valid = C.validateState(this.state);
         for (const p of valid.profiles) {
           const old = this.state.profiles.find(x => x.id === p.id);
           p.committed = old.committed || C.emptyCompiled();
           p.error = old.error || '';
-          if (!session && p.tabOnly) {p.tabId = null; p.error = '标签页绑定已失效，请重新绑定。';}
+          if (!session && p.tabOnly) {p.tabId = null; p.error = 'Tab binding expired. Select a tab again.';}
         }
         this.state = valid;
         for (const p of this.state.profiles) if (p.tabOnly && p.tabId !== null) {
@@ -46,7 +54,7 @@
         await this.replaceRules(C.rules(p.committed, this.state.paused));
       } catch (error) {
         this.state = C.fresh(); this.state.paused = true;
-        this.state.profiles[0].error = '配置恢复失败，已暂停：' + error.message;
+        this.state.profiles[0].error = 'Could not restore profiles. Paused: ' + error.message;
         await this.replaceRules([]);
       }
       await this.store(this.state);
@@ -54,7 +62,7 @@
       return this.state;
     }
     async update(input, apply, revision) {
-      if (revision !== this.state.revision) return {ok:false, conflict:true, error:'配置已在其他窗口更新，请重新打开插件。', state:C.clone(this.state)};
+      if (revision !== this.state.revision) return {ok:false, conflict:true, error:'Profile changed in another window. Reopen the popup.', state:C.clone(this.state)};
       const next = C.validateState(input), previous = C.clone(this.state);
       for (const p of next.profiles) {
         const old = previous.profiles.find(x => x.id === p.id);
@@ -85,7 +93,7 @@
           await this.replaceRules(C.rules(p.committed, previous.paused));
           await this.store(previous);
         }
-        const message='应用失败，已保留上次配置：' + error.message;
+        const message='Could not apply changes. Previous rules retained: ' + error.message;
         // Keep the rejected edit as a draft, but never claim that it is running.
         for(const p of next.profiles){const old=previous.profiles.find(x=>x.id===p.id);p.committed=old?.committed||C.emptyCompiled()}
         if(!next.profiles.some(p=>p.id===previous.active))next.profiles.push(previous.profiles.find(p=>p.id===previous.active));
@@ -100,7 +108,7 @@
       let changed = false;
       for (const p of next.profiles) if ((p.tabOnly && p.tabId === tabId) || (p.committed?.tabOnly && p.committed.tabId === tabId)) {
         p.tabOnly = true; p.tabId = null; p.committed = C.emptyCompiled();
-        p.error = '绑定的标签页已关闭，已暂停；请重新绑定后开启。';
+        p.error = 'Bound tab closed. Rebind a tab and resume.';
         if (p.id === next.active) next.paused = true;
         changed = true;
       }

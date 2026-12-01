@@ -2,6 +2,33 @@ const {test} = require('node:test');
 const assert = require('node:assert/strict');
 const C = require('../outputs/extension/core.js');
 const configured = () => {const p=C.profile('test');p.request=[C.row('X-Debug','yes')];return p;};
+test('cookie rows accept empty values, preserve name case, and reject ambiguous or unsafe pairs',()=>{
+  const p=configured();p.cookie=[C.row('theme','dark'),C.row('Theme',''),C.row()];
+  assert.deepEqual(C.compileCookies(p).map(r=>[r.name,r.value]),[['theme','dark'],['Theme','']]);
+  for(const row of [C.row('bad name','x'),C.row('a','b;c=d'),C.row('a','a\r\nb'),C.row('a','你好'),C.row('a','a b'),{...C.row('a','b'),op:'append'}]){
+    p.cookie=[row];assert.throws(()=>C.compileCookies(p));
+  }
+  p.cookie=[C.row('theme','a'),C.row('theme','b')];assert.throws(()=>C.compileCookies(p),/Duplicate cookie/);
+  p.cookie[1].enabled=false;assert.equal(C.compileCookies(p).length,1);
+  p.cookieOn=false;assert.deepEqual(C.compileCookies(p),[]);
+});
+test('existing schema 4 profiles migrate without cookie rows; new cookie rows are session-only',()=>{
+  const s=C.fresh(),p=s.profiles[0];delete p.cookie;delete p.cookieOn;
+  const restored=C.validateState(s);assert.deepEqual(restored.profiles[0].cookie,[]);assert.equal(restored.profiles[0].cookieOn,true);
+  p.cookie=[C.row('theme','COOKIE-PRIVATE')];p.cookieOn=true;
+  const stored=C.persistent(s);assert(!JSON.stringify(stored).includes('COOKIE-PRIVATE'));assert.equal(stored.profiles[0].cookie[0].enabled,false);
+  assert.equal(p.cookie[0].value,'COOKIE-PRIVATE');
+});
+test('cookie pairs compile to one scoped Set header and reject conflicting raw Cookie rows',()=>{
+  const s=C.fresh(),p=s.profiles[0];p.cookie=[C.row('theme','dark'),C.row('token','a=b'),C.row('empty','')];
+  p.filters=[{type:'include',value:'https://api.example.com/*',enabled:true}];
+  p.committed=C.compile(p);
+  const [rule]=C.rules(p.committed);
+  assert.deepEqual(rule.action.requestHeaders,[{header:'cookie',operation:'set',value:'theme=dark; token=a=b; empty='}]);
+  assert(new RegExp(rule.condition.regexFilter).test('https://api.example.com/path'));
+  assert.equal(C.persistent(s).profiles[0].committed.request.length,0);
+  p.request=[C.row('COOKIE','raw=1')];assert.throws(()=>C.compile(p),/either Cookie/);
+});
 test('Set, empty value, Remove and direction-specific Append compile correctly',()=>{
   const p=configured();p.request.push({...C.row('Cookie','a=b'),op:'append'}, {...C.row('X-Remove','ignored'),op:'remove'}, C.row('X-Empty',''));
   p.response=[{...C.row('X-Response','one'),op:'append'}];
@@ -14,7 +41,7 @@ test('invalid names, duplicates, controls, non-Latin-1 and unsupported append re
   for(const row of [C.row('bad name','a'),C.row('X-Test','a\rb'),C.row('X-Test','你好'),{...C.row('X-Other','a'),op:'append'}]){
     const p=configured();p.request.push(row);assert.throws(()=>C.compile(p));
   }
-  const p=configured();p.request.push(C.row('x-debug','b'));assert.throws(()=>C.compile(p),/重复/);
+  const p=configured();p.request.push(C.row('x-debug','b'));assert.throws(()=>C.compile(p),/Duplicate/);
 });
 test('draft blank rows and disabled groups do not emit modifications',()=>{
   const p=configured();p.request.push(C.row());p.response=[C.row('Invalid Name','a')];p.responseOn=false;
@@ -35,7 +62,7 @@ test('overlapping includes produce one modification and exclusions take priority
 test('method, resource, tab combine as AND and paused returns no rules',()=>{
   const p=configured();p.tabOnly=true;p.tabId=24;p.filters=[{type:'method',value:'POST',enabled:true},{type:'resource',value:'xmlhttprequest',enabled:true}];
   const compiled=C.compile(p),[r]=C.rules(compiled);assert.deepEqual(r.condition.requestMethods,['post']);assert.deepEqual(r.condition.tabIds,[24]);assert.deepEqual(r.condition.resourceTypes,['xmlhttprequest']);assert.deepEqual(C.rules(compiled,true),[]);
-  p.tabId=null;assert.throws(()=>C.compile(p),/绑定/);
+  p.tabId=null;assert.throws(()=>C.compile(p),/bind/);
 });
 test('persistent copy strips secrets from draft and last applied snapshot',()=>{
   const s=C.fresh(),p=s.profiles[0];p.request=[C.row('Authorization','Bearer PRIVATE'),C.row('X-Debug','ordinary')];p.response=[C.row('Set-Cookie','s=PRIVATE')];p.committed=C.compile(p);
@@ -47,5 +74,5 @@ test('browser restart cannot widen a tab-scoped profile',()=>{
 });
 test('untrusted payload cannot inject compiled snapshots or duplicate IDs',()=>{
   const s=C.fresh();s.profiles[0].committed={request:[{name:'BAD',value:'a'}]};assert.equal(C.validateState(s).profiles[0].committed.request.length,0);
-  s.profiles.push(C.clone(s.profiles[0]));assert.throws(()=>C.validateState(s),/重复/);
+  s.profiles.push(C.clone(s.profiles[0]));assert.throws(()=>C.validateState(s),/Duplicate/);
 });

@@ -16,7 +16,7 @@ test('draft is saved but not applied; apply is browser-confirmed',async()=>{
 });
 test('invalid edit preserves last applied snapshot including pause toggle',async()=>{
   const {e,data}=await setup(),s=C.clone(e.state);s.profiles[0].request=[C.row('X-Test','one')];await e.update(s,true,e.state.revision);
-  s.profiles[0].request[0].name='bad name';await e.update(s,true,e.state.revision);assert.equal(data.rules[0].action.requestHeaders[0].header,'x-test');assert.match(e.state.profiles[0].error,/合法/);
+  s.profiles[0].request[0].name='bad name';await e.update(s,true,e.state.revision);assert.equal(data.rules[0].action.requestHeaders[0].header,'x-test');assert.match(e.state.profiles[0].error,/valid/);
   s.paused=true;await e.update(s,true,e.state.revision);assert.equal(data.rules.length,0);
 });
 test('stale writers cannot overwrite later state and browser rejects atomically',async()=>{

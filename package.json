@@ -1,17 +1,20 @@
 {
   "name": "headerly",
-  "version": "1.3.1",
+  "version": "1.6.0",
   "private": true,
   "scripts": {
-    "test": "node --test tests/core.test.cjs tests/engine.test.cjs tests/history.test.cjs",
+    "test": "node --test tests/core.test.cjs tests/engine.test.cjs tests/history.test.cjs tests/i18n.test.cjs",
+    "test:i18n": "node tests/i18n.e2e.cjs",
+    "test:cookie": "node tests/cookie.e2e.cjs",
     "test:e2e": "node tests/extension.e2e.cjs",
     "test:components": "node tests/components.e2e.cjs",
     "test:history": "node tests/history.e2e.cjs",
+    "test:history-compat": "node tests/history-compat.e2e.cjs",
     "test:popup": "node tests/popup.e2e.cjs",
     "dev": "vite",
     "build": "vite build",
     "check": "tsc --noEmit && node --check outputs/extension/background.js && node --check outputs/extension/core.js && node --check outputs/extension/engine.js",
-    "package": "npm run build && cd outputs && zip -r Headerly-1.3.1.zip extension"
+    "package": "npm run build && cd outputs && zip -r Headerly-1.6.0.zip extension"
   },
   "dependencies": {
     "react":"19.3.1", "react-dom":"19.3.1", "radix-ui":"1.8.1", "lucide-react":"1.84.0",

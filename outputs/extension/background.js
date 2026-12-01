@@ -1,4 +1,4 @@
-importScripts('core.js', 'engine.js', 'history.js');
+importScripts('core.js', 'i18n.js', 'engine.js', 'history.js');
 const engine = new HeaderlyEngine(chrome);
 const ready = engine.init();
 chrome.runtime.onMessage.addListener((message, sender, respond) => {
@@ -18,7 +18,7 @@ chrome.runtime.onMessage.addListener((message, sender, respond) => {
       return {ok:true, headerNames};
     }
     if (message.type === 'headerly:update') return engine.update(message.state, !!message.apply, message.revision);
-    throw Error('未知操作。');
+    throw Error('Unknown action.');
   }).then(respond, error => respond({ok:false, error:error.message}));
   return true;
 });
@@ -29,3 +29,6 @@ chrome.tabs.onReplaced.addListener((added, removed) => {
   engine.enqueue(async () => {await ready; await engine.tabRemoved(removed);}).catch(console.error);
 });
 chrome.runtime.onStartup.addListener(() => ready.catch(console.error));
+chrome.storage.onChanged.addListener((changes,area)=>{
+  if(area==='local'&&changes[HeaderlyI18n.KEY])engine.enqueue(async()=>{await ready;await engine.badge()}).catch(console.error);
+});

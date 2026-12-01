@@ -1,0 +1,52 @@
+/* Cookie UI, real HTTP requests and browser cookie storage in an isolated profile. */
+const {chromium}=require('playwright');
+const http=require('node:http'),path=require('node:path'),fs=require('node:fs/promises'),assert=require('node:assert/strict');
+const C=require('../outputs/extension/core.js');
+(async()=>{
+  const server=http.createServer((req,res)=>{res.setHeader('Cache-Control','no-store');if(req.url==='/page'){res.setHeader('Content-Type','text/html');res.end('<title>Cookie test</title>');return}res.setHeader('Content-Type','application/json');res.end(JSON.stringify({cookie:req.headers.cookie||''}));});
+  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
+  const base='http://127.0.0.1:'+server.address().port,extension=path.resolve('outputs/extension');
+  await fs.mkdir('work',{recursive:true});const dir=await fs.mkdtemp(path.resolve('work/cookie-test-'));
+  let context,popup;
+  const start=async()=>{context=await chromium.launchPersistentContext(dir,{channel:'chromium',headless:true,viewport:{width:500,height:480},deviceScaleFactor:2,args:[`--disable-extensions-except=${extension}`,`--load-extension=${extension}`]});const worker=context.serviceWorkers()[0]||await context.waitForEvent('serviceworker');await require('./english-fixture.cjs')(context,worker);popup=await context.newPage();await popup.goto(`chrome-extension://${new URL(worker.url()).host}/popup.html`);await popup.getByLabel('Request header 1 name',{exact:true}).waitFor()};
+  const applied=()=>popup.waitForFunction(()=>{const s=document.querySelector('#status')?.textContent;return s!==undefined&&!/Applying|Editing|Updating/.test(s)});
+  const state=()=>popup.evaluate(async()=>(await chrome.runtime.sendMessage({type:'headerly:get'})).state);
+  const configure=async edit=>{const s=await state();edit(s,s.profiles.find(p=>p.id===s.active));const reply=await popup.evaluate(s=>chrome.runtime.sendMessage({type:'headerly:update',state:s,revision:s.revision,apply:true}),s);assert(reply.ok,reply.error);await popup.reload();await popup.getByLabel('Request header 1 name',{exact:true}).waitFor()};
+  const echo=(page,route='/echo',method='GET')=>page.evaluate(async({route,method})=>(await (await fetch(route+'?n='+crypto.randomUUID(),{method,cache:'no-store'})).json()).cookie,{route,method});
+  try{
+    await start();const page=await context.newPage();await page.goto(base+'/page');
+    await context.addCookies([{name:'existing',value:'keep',url:base},{name:'theme',value:'original',url:base}]);
+    const original=await echo(page);
+    await popup.getByRole('button',{name:'Add items',exact:true}).click();await popup.getByRole('menuitem',{name:'Cookie',exact:true}).click();
+    await popup.getByLabel('Cookie 1 name',{exact:true}).fill('theme');await popup.getByLabel('Cookie 1 value',{exact:true}).fill('dark');await popup.getByLabel('Cookie 1 value',{exact:true}).press('Enter');await applied();
+    assert.equal(await echo(page),'theme=dark');assert.equal(await popup.getByLabel('Cookie 1 value',{exact:true}).getAttribute('type'),'password');
+    assert.equal((await context.cookies(base)).find(c=>c.name==='theme').value,'original');
+    await popup.getByRole('button',{name:'Add cookie',exact:true}).click();await popup.getByLabel('Cookie 2 name',{exact:true}).fill('session');await popup.getByLabel('Cookie 2 value',{exact:true}).fill('TEST-COOKIE-SECRET');await popup.getByLabel('Cookie 2 value',{exact:true}).press('Enter');await applied();
+    assert.equal(await echo(page),'theme=dark; session=TEST-COOKIE-SECRET');
+    const history=await popup.evaluate(async()=>(await chrome.runtime.sendMessage({type:'headerly:get'})).headerNames);assert(!history.includes('theme'));
+    console.log('PASS Add > Cookie, Enter apply, multiple pairs, masked values, independent names, unchanged browser cookies');
+    await popup.getByLabel('Enable Cookie 2',{exact:true}).uncheck();await applied();assert.equal(await echo(page),'theme=dark');assert.equal(await popup.getByLabel('Select all Cookie',{exact:true}).getAttribute('aria-checked'),'mixed');
+    await popup.getByLabel('Select all Cookie',{exact:true}).check();await applied();
+    await popup.getByRole('switch',{name:'Pause all changes',exact:true}).click();await applied();assert.equal(await echo(page),original);
+    await popup.getByRole('switch',{name:'Resume all changes',exact:true}).click();await applied();assert.equal(await echo(page),'theme=dark; session=TEST-COOKIE-SECRET');
+    await popup.getByLabel('Cookie 1 value',{exact:true}).fill('bad; other=injected');await popup.getByLabel('Cookie 1 value',{exact:true}).press('Enter');await applied();assert(await popup.locator('#error').isVisible());assert.equal(await echo(page),'theme=dark; session=TEST-COOKIE-SECRET');
+    await popup.getByLabel('Cookie 1 value',{exact:true}).fill('dark');await popup.getByLabel('Cookie 1 value',{exact:true}).press('Enter');await applied();
+    await configure((s,p)=>{p.filters=[{id:C.id(),type:'include',value:base+'/api/*',enabled:true},{id:C.id(),type:'exclude',value:base+'/api/private/*',enabled:true},{id:C.id(),type:'method',value:'POST',enabled:true},{id:C.id(),type:'resource',value:'xmlhttprequest',enabled:true}]});
+    assert.equal(await echo(page,'/echo','POST'),original);assert.equal(await echo(page,'/api/echo'),original);assert.equal(await echo(page,'/api/private/echo','POST'),original);assert.equal(await echo(page,'/api/echo','POST'),'theme=dark; session=TEST-COOKIE-SECRET');
+    const tabId=await popup.evaluate(async url=>(await chrome.tabs.query({url:url+'/*'}))[0].id,base);
+    await configure((s,p)=>{p.tabOnly=true;p.tabId=tabId});const other=await context.newPage();await other.goto(base+'/page');assert.equal(await echo(other,'/api/echo','POST'),original);assert.equal(await echo(page,'/api/echo','POST'),'theme=dark; session=TEST-COOKIE-SECRET');
+    console.log('PASS row/select-all/pause, invalid input retains rules, URL/exclude/method/resource/tab scopes');
+    await configure((s,p)=>{p.tabOnly=false;p.tabId=null;p.filters=[]});
+    await popup.getByRole('button',{name:'More actions',exact:true}).click();await popup.getByRole('menuitem',{name:'Export profile…',exact:true}).click();const exported=await popup.getByLabel('Profile JSON',{exact:true}).inputValue();assert(!exported.includes('TEST-COOKIE-SECRET'));assert.equal(JSON.parse(exported).profiles[0].cookie[1].enabled,false);await popup.getByRole('button',{name:'Back to editor',exact:true}).click();
+    assert(!JSON.stringify(await popup.evaluate(()=>chrome.storage.local.get(null))).includes('TEST-COOKIE-SECRET'));
+    await popup.getByRole('button',{name:'New profile',exact:true}).click();await applied();assert.equal(await echo(page),original);await popup.getByRole('button',{name:'Switch profile: Default',exact:true}).click();await applied();assert.equal(await echo(page),'theme=dark; session=TEST-COOKIE-SECRET');
+    await popup.getByRole('button',{name:'Show Cookie 1 value',exact:true}).click();await popup.mouse.move(490,470);await popup.screenshot({path:path.resolve('outputs/screenshots-shadcn/20-cookie.png'),animations:'disabled'});
+    await popup.getByRole('button',{name:'Delete Cookie 2',exact:true}).click();await applied();assert.equal(await echo(page),'theme=dark');await popup.getByRole('button',{name:'Delete Cookie 1',exact:true}).click();await applied();assert.equal(await echo(page),original);assert.equal(await popup.locator('[data-sonner-toast]').count(),0);
+    await popup.getByRole('button',{name:'More actions',exact:true}).click();await popup.getByRole('menuitem',{name:'Import profiles…',exact:true}).click();await popup.getByLabel('Profile JSON',{exact:true}).fill(exported);await popup.getByRole('button',{name:'Import and pause',exact:true}).click();await applied();
+    assert.equal(await echo(page),original);assert.equal(await popup.getByLabel('Cookie 2 value',{exact:true}).inputValue(),'');assert.equal(await popup.getByLabel('Enable Cookie 2',{exact:true}).getAttribute('aria-checked'),'false');
+    await configure((s,p)=>{s.paused=false;p.cookie=[C.row('session','TEST-COOKIE-SECRET')]});
+    await popup.reload();await popup.getByLabel('Cookie 1 value',{exact:true}).waitFor();assert.equal(await popup.getByLabel('Cookie 1 value',{exact:true}).inputValue(),'TEST-COOKIE-SECRET');assert.equal(await echo(page),'session=TEST-COOKIE-SECRET');
+    await context.close();context=null;await start();assert.equal(await popup.getByLabel('Cookie 1 value',{exact:true}).inputValue(),'');assert.equal(await popup.getByLabel('Enable Cookie 1',{exact:true}).getAttribute('aria-checked'),'false');
+    console.log('PASS redacted export/local storage, paused import, profile switching, silent delete, popup reopen and restart');
+  }finally{if(context)await context.close();await new Promise(resolve=>server.close(resolve));await fs.rm(dir,{recursive:true,force:true})}
+})().catch(error=>{console.error(error);process.exitCode=1});

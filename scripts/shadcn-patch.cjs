@@ -11,6 +11,8 @@ const components=['button','input','checkbox','switch','dropdown-menu','select',
     for(const file of item.files){
       let code=file.content.replace(/from "cn"/g,'from "@/lib/utils"').replaceAll('@/registry/new-york-v4/ui/','@/components/ui/');
       code=code.replace(/(?:dark:)?focus(?:-visible)?:(?:border-ring|ring[^\s"]*)\s*/g,'');
+      if(name==='tooltip')code=code.replace(/\s*<TooltipPrimitive\.Arrow\b[^>]*\/>/g,'');
+      if(name==='dialog')code='import {t} from "@/lib/i18n";\n'+code.replace(/>Close</g,'>{t("Close")}<');
       if(name==='checkbox')code=code.replace('import { CheckIcon }','import { CheckIcon, MinusIcon }').replace('<CheckIcon className="size-3.5" />','{props.checked === "indeterminate" ? <MinusIcon className="size-3.5" /> : <CheckIcon className="size-3.5" />}');
       if(name==='sonner')code=code.replace(/import \{ useTheme \} from "next-themes"\n/,'').replace(/  const \{ theme = "system" \} = useTheme\(\)\n/,'').replace('theme={theme as ToasterProps["theme"]}','theme="light"');
       files.push([file.path.split('/').at(-1),code]);
