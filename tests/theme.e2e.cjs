@@ -34,6 +34,7 @@ const C=require('../outputs/extension/core.js');
     await page.reload();await page.getByLabel('Request header 1 value',{exact:true}).waitFor();
     const second=await context.newPage();await second.goto(url);await second.locator('#app').waitFor();
     await switchTheme('Light');await second.waitForFunction(()=>document.documentElement.dataset.theme==='light');await second.close();
+    await page.reload();await page.getByLabel('Request header 1 value',{exact:true}).waitFor();await page.mouse.move(490,470);
     await checkContrast();await page.screenshot({path:path.resolve('outputs/screenshots-shadcn/25-light-theme.png'),animations:'disabled'});
     await page.getByRole('button',{name:'Request header 1 actions',exact:true}).click();
     const select=page.getByRole('combobox',{name:'Request header 1 operation',exact:true});assert.match(await select.textContent(),/Set/);await select.click();await page.getByRole('option',{name:'Append',exact:true}).waitFor();

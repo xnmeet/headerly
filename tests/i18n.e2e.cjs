@@ -8,7 +8,9 @@ const C=require('../outputs/extension/core.js'),I=require('../outputs/extension/
   const language=async option=>{const lang=await locale();await page.getByRole('button',{name:I.translate('More actions',lang),exact:true}).click();await page.getByRole('menuitem',{name:I.translate('Language',lang),exact:true}).hover();await page.getByRole('menuitemradio',{name:option,exact:true}).click()};
   const applied=()=>page.waitForFunction(()=>{const text=document.querySelector('#status')?.textContent||'';return !/Applying|Editing|正在应用|正在编辑/.test(text)});
   try{
-    await launch();const expected=await page.evaluate(()=>chrome.i18n.getUILanguage());assert.equal(await locale(),I.detect(expected));
+    await launch();const expected=await page.evaluate(()=>chrome.i18n.getUILanguage());assert.equal(await locale(),'en');
+    assert.equal(await page.locator('html').getAttribute('data-theme'),'dark');assert.equal(await page.locator('h1').textContent(),'Default');
+    await page.waitForFunction(async()=>/changes/.test(await chrome.action.getTitle({})));
     await language('English');await page.getByLabel('Request header 1 name',{exact:true}).waitFor();
     const state=C.fresh(),p=state.profiles[0];p.name='API / 我的配置';p.request=[C.row('X-Environment','staging')];p.filters=[{id:C.id(),type:'exclude',value:'https://api.example.com/private/*',enabled:true}];
     await page.evaluate(async state=>{const {state:old}=await chrome.runtime.sendMessage({type:'headerly:get'});const reply=await chrome.runtime.sendMessage({type:'headerly:update',state,revision:old.revision,apply:true});if(!reply.ok)throw Error(reply.error)},state);await page.reload();await page.getByLabel('Request header 1 name',{exact:true}).waitFor();

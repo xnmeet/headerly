@@ -6,9 +6,9 @@ export type LanguagePreference=Locale|'auto';
 declare global {var HeaderlyI18n:{KEY:string;detect:(value:string)=>Locale;translate:(text:string,locale:Locale)=>string;errorMessage:(text:string,locale:Locale)=>string}}
 const I=globalThis.HeaderlyI18n;
 const installed=location.protocol==='chrome-extension:'&&!!globalThis.chrome?.runtime?.id;
-let preference:LanguagePreference='auto',initialized:Promise<void>|undefined;
+let preference:LanguagePreference='en',initialized:Promise<void>|undefined;
 const browserLocale=()=>I.detect(installed?chrome.i18n.getUILanguage():navigator.language);
-const valid=(value:unknown):LanguagePreference=>value==='zh'||value==='en'?value:'auto';
+const valid=(value:unknown):LanguagePreference=>value==='zh'||value==='auto'?value:'en';
 const listeners=new Set<()=>void>();
 const locale=()=>preference==='auto'?browserLocale():preference;
 function changed(){document.documentElement.lang=locale()==='zh'?'zh-CN':'en';listeners.forEach(fn=>fn())}
@@ -19,7 +19,7 @@ export const t=(text:string)=>I.translate(text,locale());
 export const errorText=(text:string)=>I.errorMessage(text,locale());
 export function initLocale(){
   return initialized??=(async()=>{
-    try{preference=valid(installed?(await chrome.storage.local.get(I.KEY))[I.KEY]:localStorage.getItem(I.KEY))}catch{preference='auto'}
+    try{preference=valid(installed?(await chrome.storage.local.get(I.KEY))[I.KEY]:localStorage.getItem(I.KEY))}catch{preference='en'}
     changed();
     if(installed)chrome.storage.onChanged.addListener((changes:Record<string,{newValue?:unknown}>,area:string)=>{if(area==='local'&&changes[I.KEY]){preference=valid(changes[I.KEY].newValue);changed()}});
     else window.addEventListener('storage',e=>{if(e.key===I.KEY){preference=valid(e.newValue);changed()}});

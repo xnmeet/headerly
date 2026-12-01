@@ -10,7 +10,7 @@
       const I=root.HeaderlyI18n;
       if(!I)return 'en';
       const saved=(await this.api.storage.local.get(I.KEY))[I.KEY];
-      return saved==='zh'||saved==='en'?saved:I.detect(this.api.i18n?.getUILanguage()||root.navigator?.language||'en');
+      return saved==='auto'?I.detect(this.api.i18n?.getUILanguage()||root.navigator?.language||'en'):saved==='zh'?'zh':'en';
     }
     async badge() {
       const p = this.state.profiles.find(p => p.id === this.state.active);

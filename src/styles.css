@@ -27,13 +27,14 @@
   --radius-dialog:1.5rem;--radius-check:.375rem;
 }
 :root[data-theme="light"] {
-  color-scheme:light;--background:#f2e7d6;--foreground:#363636;--card:#fff2df;--popover:#fffaf2;
-  --secondary:#eedfc7;--muted:#e9dece;--muted-foreground:#756856;--accent:#f4dfc0;
-  --destructive:#b7352b;--border:#dccfbc;--input:#a99c89;--field:#fffaf2;
-  --field-placeholder:#756856;
+  color-scheme:light;--background:#f5f5f5;--foreground:#262626;--card:#ffffff;--popover:#ffffff;
+  --primary:#262626;--primary-foreground:#ffffff;
+  --secondary:#f0f0f0;--muted:#ededed;--muted-foreground:#737373;--accent:#e8e8e8;
+  --destructive:#b7352b;--border:#e2e2e2;--input:#a3a3a3;--field:#f5f5f5;
+  --field-foreground:#262626;--field-placeholder:#6b6b6b;
 }
-:root[data-theme="light"] .wordmark {color:#a44e00;}
-:root[data-theme="light"] [data-slot="switch-thumb"] {background:#fffaf2;}
+:root[data-theme="light"] .wordmark {color:var(--foreground);}
+:root[data-theme="light"] [data-slot="switch-thumb"] {background:#ffffff;}
 @layer base {
   * {@apply border-border;}
   html,body,#root {width:500px;height:480px;margin:0;overflow:hidden;}
