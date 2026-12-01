@@ -1,0 +1,39 @@
+# Headerly Privacy Policy
+
+Effective date: December 1, 2026
+
+Headerly is a browser extension published by starfishingxiao. It lets you configure HTTP request and response headers for development and testing.
+
+## Data handled on your device
+
+Headerly stores the profiles, header names and values, notes, URL filters, and preferences you enter in your browser's extension storage. It also stores up to six recently used header names, without their values. These settings are not synchronized to a cloud service.
+
+Headerly uses Chrome's declarative network rules to apply your configuration to matching HTTP and HTTPS requests. When you restrict a profile to the current tab, it uses that tab's identifier and checks its URL to ensure it is an HTTP or HTTPS page. It does not maintain a browsing-history log, read page content, or record network traffic.
+
+## Sensitive values
+
+Values in the Cookie section, and header values whose names match Authorization, Cookie, Token, API Key or Secret, are kept in browser-session storage and session network rules rather than persistent extension storage. These values are cleared and their rows disabled after the browser session ends. Header names, notes and filters may remain stored locally. Sensitive values under other custom names are not automatically detected and can persist locally; avoid putting secrets in notes or non-sensitive fields.
+
+Cookie rows replace the entire Cookie request header for matching requests. They do not modify the browser's cookie database or merge existing cookies. Values you configure are sent to the destination websites selected by your rules as part of normal requests; response-header rules change the headers presented to the browser. Limit your rules to the sites where you intend to use them.
+
+## No developer collection or sale
+
+Headerly has no analytics, advertising, telemetry, developer-operated backend or remote executable code. The extension does not upload your configuration, browsing activity or header values to the developer. We do not sell or share extension data with advertisers or data brokers.
+
+## Import, export and deletion
+
+Import and export are initiated by you. Export removes recognized sensitive header values and Cookie values, but can still contain profile names, notes, filters and ordinary header values. Review exported data before sharing it. Imported profiles start paused.
+
+You can remove rows and profiles inside Headerly, or reset all profiles from its menu. Recent header names and language/theme preferences are stored separately from profiles. Uninstalling Headerly removes its extension storage. Copies you export or share are outside the extension's control.
+
+## Permissions
+
+- **storage:** saves your configuration, recent header names and preferences locally, and holds sensitive values for the current browser session.
+- **declarativeNetRequestWithHostAccess:** applies your configured header modifications using Chrome's built-in declarative network rules.
+- **HTTP and HTTPS host access:** allows the rules you define to work on the websites and cross-origin requests you select. Browser-protected pages remain restricted.
+
+## Contact and updates
+
+For support or privacy questions, contact **starfishingxiao@gmail.com**. If you email us, we receive the information you choose to include and use it to respond; do not send passwords, tokens or private header values.
+
+This policy will be updated when the extension's data handling changes. The effective date above identifies this version.
