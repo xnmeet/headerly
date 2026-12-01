@@ -5,6 +5,7 @@
   "scripts": {
     "test": "node --test tests/core.test.cjs tests/engine.test.cjs tests/history.test.cjs tests/i18n.test.cjs",
     "test:i18n": "node tests/i18n.e2e.cjs",
+    "test:theme": "node tests/theme.e2e.cjs",
     "test:cookie": "node tests/cookie.e2e.cjs",
     "test:e2e": "node tests/extension.e2e.cjs",
     "test:components": "node tests/components.e2e.cjs",
