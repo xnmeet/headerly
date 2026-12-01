@@ -1,7 +1,7 @@
 # Headerly — Chrome Web Store submission
 
 - Publisher: starfishingxiao
-- Prepared version: 1.7.0, Manifest V3, minimum Chrome 120
+- Submitted version: 1.7.0, Manifest V3, minimum Chrome 120
 - New item ID: `lpfhgnobepfmokbmeojgfgaonfohgobl`
 - Dashboard: https://chrome.google.com/webstore/devconsole/4e576e46-9e9d-4822-9121-702a98e6eaea/lpfhgnobepfmokbmeojgfgaonfohgobl/edit
 - Privacy policy: https://gist.github.com/xnmeet/d7267dbdbd42aa3549839b5e02a1f211
@@ -50,13 +50,15 @@ The publisher contact email was verified through the official email link. **Head
 
 Chrome warned that access to all websites may require an in-depth review. The existing permissions are needed for user-configured header changes across HTTP/HTTPS sites, and their purpose is documented in the submission. The warning was acknowledged and submission completed. The extension is awaiting review, not yet publicly released.
 
-## Version 1.7.0 — prepared December 1, 2026
+## Version 1.7.0 — submitted December 1, 2026
 
 Adds URL and header sharing with a recipient preview and explicit Enable & open action. Recognized sensitive headers and Cookie rows are excluded, and accepted shares are bound to the recipient tab. No additional permissions are requested.
 
 Build and TypeScript checks, 31 unit tests, sharing browser tests, 18 HTTP regression checks and component checks passed. The store ZIP has the manifest at its root and includes both sharing runtime modules. The public privacy policy was updated with sharing behavior; listing and reviewer instructions are prepared in `listing.json`.
 
-The 1.7.0 package has not yet been uploaded or submitted. Native Chrome window switching was unavailable during this attempt; the current server-side review status has not been refreshed. The last confirmed submission remains 1.6.0 as recorded above.
+The pending 1.6.0 review was cancelled to allow replacement with 1.7.0. The new package was uploaded and the dashboard package page confirmed version 1.7.0 with unchanged permissions. The English listing, storage and host permission justifications, and 438-character reviewer instructions were saved with sharing details.
+
+**Headerly 1.7.0 was submitted for review on December 1, 2026.** The confirmation stated “您的内容已提交，目前正在接受合规性审核”, and the dashboard showed “状态：待审核”. Automatic publication after approval remains enabled. The broad host permission review notice was acknowledged. This is a review submission, not an approved or publicly released version. The old H-Header item was not changed.
 
 ## Official requirements checked
 
