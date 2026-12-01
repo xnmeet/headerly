@@ -36,7 +36,17 @@ Before uploading: build and TypeScript checks, 23 unit tests, language/theme/con
 
 ## Live submission status — December 1, 2026
 
-The first upload was rejected because the publisher account needed two-step verification. The user completed that step and the new Headerly draft was created. Listing fields and images are prepared locally but have not yet been saved to the dashboard. Submission is not yet under review. Browser filling paused because another Chrome window repeatedly took focus; awaiting an uninterrupted browser session.
+The new Headerly draft has been created after the user enabled two-step verification. The following information has been saved in the dashboard:
+
+- English description and Developer Tools category.
+- Store icon, three global screenshots, small promo and optional marquee.
+- Single-purpose statement and storage, declarativeNetRequestWithHostAccess and host permission justifications.
+- Privacy policy URL; authentication information and web history disclosures for locally handled credentials and scope URLs; all three limited-use certifications.
+- Reviewer instructions (486 characters), with no login required and request/response/Cookie verification steps.
+
+Distribution is free, public and available in all regions. The existing publisher non-trader selection was left unchanged.
+
+The dashboard's only reported submission blocker was the unverified publisher contact email. The official verification email was opened in the publisher's signed-in Gmail account, and the dashboard confirmed that the contact email is now verified. Before the final review submission could be completed, the Mac locked. **Headerly has not yet been submitted for review.** Resume at the item's status page after unlocking, recheck the submission button and submit for review.
 
 ## Official requirements checked
 
