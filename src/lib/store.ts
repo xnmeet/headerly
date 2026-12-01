@@ -158,6 +158,14 @@ class PopupStore {
     for(const section of ['request','response','cookie'] as const)for(const h of data[section])if(section==='cookie'||C.sensitive(h.name)){h.value='';h.enabled=false}
     return JSON.stringify({schemaVersion:4,profiles:[data]},null,2);
   }
+  async share(){
+    if(!installed)throw Error('Install Headerly to share this page.');
+    this.commit();await this.queue;
+    if(this.view.error)throw Error(this.view.error);
+    const reply=await chrome.runtime.sendMessage({type:'headerly:share-create'});
+    if(!reply.ok)throw Error(reply.error);
+    return reply as {link:string;omitted:number};
+  }
   import(text:string){
     if(text.length>150000)throw Error('Import exceeds 150 KB.');
     let data;try{data=JSON.parse(text)}catch{throw Error('Invalid JSON. Check the syntax and try again.')}

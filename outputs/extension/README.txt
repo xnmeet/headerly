@@ -1,7 +1,7 @@
-Headerly 1.6.0 · React + shadcn/ui
+Headerly 1.7.0 · React + shadcn/ui
 
 Install
-1. Extract Headerly-1.6.0.zip.
+1. Extract Headerly-1.7.0.zip.
 2. Open chrome://extensions (or edge://extensions).
 3. Enable Developer mode and choose Load unpacked.
 4. Select this extension folder and pin Headerly to the toolbar.

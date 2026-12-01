@@ -1,9 +1,10 @@
 {
   "name": "headerly",
-  "version": "1.6.0",
+  "version": "1.7.0",
   "private": true,
   "scripts": {
-    "test": "node --test tests/core.test.cjs tests/engine.test.cjs tests/history.test.cjs tests/i18n.test.cjs",
+    "test": "node --test tests/core.test.cjs tests/engine.test.cjs tests/history.test.cjs tests/i18n.test.cjs tests/share.test.cjs tests/share-controller.test.cjs",
+    "test:share": "node tests/share.e2e.cjs",
     "test:i18n": "node tests/i18n.e2e.cjs",
     "test:theme": "node tests/theme.e2e.cjs",
     "test:cookie": "node tests/cookie.e2e.cjs",
@@ -14,8 +15,8 @@
     "test:popup": "node tests/popup.e2e.cjs",
     "dev": "vite",
     "build": "vite build",
-    "check": "tsc --noEmit && node --check outputs/extension/background.js && node --check outputs/extension/core.js && node --check outputs/extension/engine.js",
-    "package": "npm run build && cd outputs && zip -r Headerly-1.6.0.zip extension"
+    "check": "tsc --noEmit && node --check outputs/extension/background.js && node --check outputs/extension/core.js && node --check outputs/extension/engine.js && node --check outputs/extension/share.js && node --check outputs/extension/share-controller.js",
+    "package": "npm run build && cd outputs && zip -r Headerly-1.7.0.zip extension"
   },
   "dependencies": {
     "react":"19.3.1", "react-dom":"19.3.1", "radix-ui":"1.8.1", "lucide-react":"1.84.0",

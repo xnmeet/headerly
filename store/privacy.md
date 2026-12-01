@@ -22,6 +22,10 @@ Headerly has no analytics, advertising, telemetry, developer-operated backend or
 
 ## Import, export and deletion
 
+Starting with version 1.7.0, you can create a share link containing the current page URL, enabled non-sensitive request/response headers and filters. Recognized sensitive headers, Cookie rows, disabled rows and notes are excluded. Review remaining values and URL parameters yourself: custom names and URLs can still contain secrets. Links use a URL fragment and Base64url encoding, not encryption. Anyone who receives the link can decode it; browser history, messaging services and destination-page scripts may see the full link. Headerly does not upload it to a sharing server. The destination may receive an ordinary request before Headerly opens its preview; confirmation installs rules before navigating again to the original URL.
+
+Recipients review a link in an extension-owned preview and explicitly enable it. This creates and selects a separate profile bound to that tab. Pending preview data is held in session storage, expires after 30 minutes and is removed on acceptance, cancellation or tab closure. Imported share profiles otherwise follow the same local configuration and session rules described above.
+
 Import and export are initiated by you. Export removes recognized sensitive header values and Cookie values, but can still contain profile names, notes, filters and ordinary header values. Review exported data before sharing it. Imported profiles start paused.
 
 You can remove rows and profiles inside Headerly, or reset all profiles from its menu. Recent header names and language/theme preferences are stored separately from profiles. Uninstalling Headerly removes its extension storage. Copies you export or share are outside the extension's control.

@@ -1,7 +1,7 @@
 # Headerly — Chrome Web Store submission
 
 - Publisher: starfishingxiao
-- Version: 1.6.0, Manifest V3, minimum Chrome 120
+- Prepared version: 1.7.0, Manifest V3, minimum Chrome 120
 - New item ID: `lpfhgnobepfmokbmeojgfgaonfohgobl`
 - Dashboard: https://chrome.google.com/webstore/devconsole/4e576e46-9e9d-4822-9121-702a98e6eaea/lpfhgnobepfmokbmeojgfgaonfohgobl/edit
 - Privacy policy: https://gist.github.com/xnmeet/d7267dbdbd42aa3549839b5e02a1f211
@@ -12,7 +12,7 @@
 
 | Field | File |
 | --- | --- |
-| Upload ZIP (manifest at archive root) | `outputs/store/Headerly-1.6.0-store.zip` |
+| Upload ZIP (manifest at archive root) | `outputs/store/Headerly-1.7.0-store.zip` |
 | Description, single purpose, permissions, reviewer steps | `store/listing.json` |
 | Privacy policy source | `store/privacy.md` |
 | Store icon, 128 × 128 with transparent padding | `outputs/store/icon-128.png` |
@@ -49,6 +49,14 @@ Distribution is free, public and available in all regions. The existing publishe
 The publisher contact email was verified through the official email link. **Headerly 1.6.0 was submitted for review on December 1, 2026.** The dashboard displayed the confirmation “待审核” and stated that the item had been submitted for compliance review. Automatic publication after approval is enabled.
 
 Chrome warned that access to all websites may require an in-depth review. The existing permissions are needed for user-configured header changes across HTTP/HTTPS sites, and their purpose is documented in the submission. The warning was acknowledged and submission completed. The extension is awaiting review, not yet publicly released.
+
+## Version 1.7.0 — prepared December 1, 2026
+
+Adds URL and header sharing with a recipient preview and explicit Enable & open action. Recognized sensitive headers and Cookie rows are excluded, and accepted shares are bound to the recipient tab. No additional permissions are requested.
+
+Build and TypeScript checks, 31 unit tests, sharing browser tests, 18 HTTP regression checks and component checks passed. The store ZIP has the manifest at its root and includes both sharing runtime modules. The public privacy policy was updated with sharing behavior; listing and reviewer instructions are prepared in `listing.json`.
+
+The 1.7.0 package has not yet been uploaded or submitted. Native Chrome window switching was unavailable during this attempt; the current server-side review status has not been refreshed. The last confirmed submission remains 1.6.0 as recorded above.
 
 ## Official requirements checked
 

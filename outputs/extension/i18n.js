@@ -2,6 +2,21 @@
 ((root)=>{
   const KEY='headerly.locale';
   const zh={
+    'Share page & headers':'分享页面与配置','Share link':'分享链接','Copy link':'复制链接','Copied':'已复制',
+    'Shared configuration':'分享的配置','Enable & open':'启用并打开',
+    'Sensitive headers and cookies are excluded. Check the URL and remaining values before sharing.':'已排除敏感 Header 与 Cookie，请确认 URL 和剩余参数后再分享。',
+    'Recipients need a version of Headerly that supports sharing. Links are not encrypted.':'接收方需安装支持分享的 Headerly 版本。链接未经加密。',
+    'Switches to a new profile, enabled only for this tab. Your existing profiles are kept.':'切换到新配置，仅在此标签页生效；已有配置会保留。',
+    'Invalid share URL.':'分享的目标 URL 无效。','Invalid share link.':'分享链接无效或已损坏。',
+    'Unsupported share link version.':'暂不支持此分享链接版本，请更新 Headerly。',
+    'No shareable headers.':'没有可分享的 Header。请启用至少一条非敏感 Header。',
+    'Sensitive headers cannot be shared.':'分享链接不支持敏感 Header。',
+    'Share link exceeds 8 KB. Reduce headers or use JSON export.':'分享链接超过 8 KB，请减少 Header 或使用 JSON 导出。',
+    'Share URL does not match its destination.':'分享链接与目标地址不匹配。',
+    'Open the share preview again.':'请重新打开分享预览。','Share preview expired. Open the link again.':'分享预览已过期，请重新打开链接。',
+    'Open the Headerly popup to share.':'请从 Headerly 弹窗发起分享。','Install Headerly to share this page.':'请安装 Headerly 后分享当前页面。',
+    'Could not copy. Select the link and copy it manually.':'复制失败，请选中链接后手动复制。',
+    'Could not open shared page. Previous configuration restored.':'无法打开分享的页面，已恢复原有配置。',
     'Request':'请求','Response':'响应','Cookie':'Cookie','Filters':'过滤器',
     'Request header':'请求头','Response header':'响应头','Filter':'过滤器',
     'Name':'名称','Value':'值','Not required':'无需填写','Note':'备注','Note (optional)':'备注（选填）',
