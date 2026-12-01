@@ -84,10 +84,29 @@
     'Could not save header history: ':'无法保存请求头历史：',
     'Could not save changes: ':'无法保存修改：',
   };
+  // Older workers and persisted profiles can still supply localized errors.
+  const legacyErrors={
+    '配置内容过大。':'Profile data is too large.',
+    '每个分区最多 100 行。':'Up to 100 rows per section.',
+    'Header 操作不正确。':'Invalid header operation.',
+    '每份配置最多 50 条过滤条件。':'Up to 50 filters per profile.',
+    '过滤条件类型不正确。':'Invalid filter type.',
+    'URL 请使用 http://、https:// 或 *:// 开头的完整地址，支持 *；中文域名请使用 Punycode。':'Use a full URL starting with http://, https:// or *://. Wildcards are supported; encode international domains as Punycode.',
+    '请点击“当前标签页”重新绑定一个网页。':'Select Current tab to bind a page again.',
+    '请输入合法 Header 名称；当前更改未应用。':'Enter a valid header name. Changes were not applied.',
+    'Header 值不能包含换行、控制字符或未编码的中文；请先编码。':'Header values must not contain line breaks, control characters or unencoded non-Latin-1 text.',
+    '同一分区存在重复 Header，请取消其中一行。':'Duplicate header in this section. Disable one of the rows.',
+    '请求方法不支持。':'Unsupported HTTP method.',
+    '资源类型不支持。':'Unsupported resource type.',
+  };
+  const canonicalChinese=Object.fromEntries(Object.entries(zh).map(([en,cn])=>[cn,en]));
   function errorMessage(text,locale){
     if(!text)return '';
-    if(text==='未知操作。')text='Unknown action.';
-    for(const prefix of Object.keys(prefixes))if(text.startsWith(prefix))return (locale==='zh'?prefixes[prefix]:prefix)+errorMessage(text.slice(prefix.length),locale);
+    for(const [en,cn] of Object.entries(prefixes))for(const prefix of [en,cn])if(text.startsWith(prefix))return (locale==='zh'?cn:en)+errorMessage(text.slice(prefix.length),locale);
+    text=legacyErrors[text]||canonicalChinese[text]||text;
+    let legacy;
+    if((legacy=text.match(/^(.*) 不支持追加，请使用(?:“设置\s*\/\s*覆盖”|设置操作)。$/)))text=`${legacy[1]} does not support append. Use Set instead.`;
+    if((legacy=text.match(/^(.*?)(?:格式不正确或过长|无效或过长)。$/)))text=`${canonicalChinese[legacy[1]]||legacy[1]} is invalid or too long.`;
     if(locale!=='zh')return text;
     if(zh[text])return zh[text];
     let m;

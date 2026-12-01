@@ -20,3 +20,13 @@ test('all literal application errors have Chinese translations; dynamic and plat
   assert.equal(I.errorMessage('Could not apply changes. Previous rules retained: No tab with id: 999','zh'),'无法应用修改，已保留之前的规则：标签页已关闭或失效，请重新绑定。');
   assert(!/[a-z]/i.test(I.errorMessage('Could not save changes: Unexpected platform failure','zh')));
 });
+test('legacy Chinese worker and persisted errors follow the selected language',()=>{
+  const old='x-tt-env 不支持追加，请使用“设置 / 覆盖”。';
+  assert.equal(I.errorMessage(old,'en'),'x-tt-env does not support append. Use Set instead.');
+  assert.equal(I.errorMessage(old,'zh'),'x-tt-env 不支持追加，请使用设置操作。');
+  assert.equal(I.errorMessage('X-Debug 不支持追加，请使用设置操作。','en'),'X-Debug does not support append. Use Set instead.');
+  assert.equal(I.errorMessage('无法应用修改，已保留之前的规则：'+old,'en'),'Could not apply changes. Previous rules retained: x-tt-env does not support append. Use Set instead.');
+  assert.equal(I.errorMessage('Header 值不能包含换行、控制字符或未编码的中文；请先编码。','en'),'Header values must not contain line breaks, control characters or unencoded non-Latin-1 text.');
+  assert.equal(I.errorMessage('请输入有效的请求头名称，修改尚未应用。','en'),'Enter a valid header name. Changes were not applied.');
+  assert.equal(I.errorMessage('配置 ID格式不正确或过长。','en'),'Profile ID is invalid or too long.');
+});

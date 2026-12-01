@@ -17,7 +17,18 @@ const C=require('../outputs/extension/core.js');
     await page.waitForFunction(()=>document.activeElement?.getAttribute('aria-label')==='More actions');
     console.log('PASS shadcn primitives and menu keyboard focus restoration');
     await page.getByRole('button',{name:'Request header 1 actions',exact:true}).click();
-    const select=page.getByRole('combobox',{name:'Request header 1 operation',exact:true});await select.click();await page.getByRole('option',{name:'Remove',exact:true}).click();
+    const checkSelectContrast=async(select,label)=>{
+      assert.equal((await select.locator('[data-slot="select-value"]').textContent()).trim(),label);
+      const contrast=await select.evaluate(el=>{
+        const luminance=color=>{const channels=color.match(/[\d.]+/g).slice(0,3).map(Number).map(n=>{n/=255;return n<=.04045?n/12.92:((n+.055)/1.055)**2.4});return channels[0]*.2126+channels[1]*.7152+channels[2]*.0722};
+        const fg=luminance(getComputedStyle(el.querySelector('[data-slot="select-value"]')).color),bg=luminance(getComputedStyle(el).backgroundColor);
+        return (Math.max(fg,bg)+.05)/(Math.min(fg,bg)+.05);
+      });assert(contrast>=4.5,`${label} contrast: ${contrast}`);
+    };
+    const select=page.getByRole('combobox',{name:'Request header 1 operation',exact:true});
+    await checkSelectContrast(select,'Set');await select.click();await page.getByRole('option',{name:'Append',exact:true}).click();await checkSelectContrast(select,'Append');
+    await page.locator('#error').waitFor();assert.match(await page.locator('#error').textContent(),/does not support append/);
+    await select.click();await page.screenshot({path:path.resolve('outputs/screenshots-shadcn/24-select-contrast.png'),animations:'disabled'});await page.getByRole('option',{name:'Remove',exact:true}).click();await checkSelectContrast(select,'Remove');
     await page.waitForFunction(()=>document.querySelector('[aria-label="Request header 1 value"]').disabled);
     await select.click();await page.keyboard.press('Escape');await page.waitForFunction(()=>document.activeElement?.getAttribute('aria-label')==='Request header 1 operation');
     await select.click();await page.getByRole('option',{name:'Set',exact:true}).click();
@@ -36,6 +47,7 @@ const C=require('../outputs/extension/core.js');
     await page.getByRole('combobox',{name:'Filter 1 content',exact:true}).click();
     const choices=page.getByRole('listbox');const bounds=await choices.boundingBox();assert(bounds.x>=0&&bounds.x+bounds.width<=500&&bounds.y>=0&&bounds.y+bounds.height<=480);
     await page.getByRole('option',{name:'Image',exact:true}).click();
+    await checkSelectContrast(page.getByRole('combobox',{name:'Filter 1 content',exact:true}),'Image');
     console.log('PASS Nested menus and Select collision handling inside 500 × 480 popup');
     const layout=await page.evaluate(()=>({width:document.documentElement.scrollWidth,height:document.documentElement.scrollHeight,button:document.querySelector('[aria-label="Add request header"]').getBoundingClientRect().height}));
     assert.deepEqual(layout,{width:500,height:480,button:24});assert.deepEqual(errors,[]);

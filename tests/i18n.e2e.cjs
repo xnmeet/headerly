@@ -30,6 +30,15 @@ const C=require('../outputs/extension/core.js'),I=require('../outputs/extension/
     assert(await page.locator('svg.wordmark circle').count()>20);
     await page.screenshot({path:path.resolve('outputs/screenshots-shadcn/23-english.png'),animations:'disabled'});
     console.log('PASS automatic locale, language switch, errors, Chinese system font, English dot titles, Headerly wordmark and cross-popup sync');
+    // Reproduce a Chinese error returned by an older worker without rewriting saved data.
+    const legacyPage=await context.newPage();await legacyPage.addInitScript(()=>{
+      const send=chrome.runtime.sendMessage.bind(chrome.runtime);
+      chrome.runtime.sendMessage=async(...args)=>{const reply=await send(...args);if(args[0]?.type==='headerly:get'&&reply.state)reply.state.profiles.find(p=>p.id===reply.state.active).error='x-tt-env 不支持追加，请使用“设置 / 覆盖”。';return reply};
+    });await legacyPage.goto(url);await legacyPage.locator('#error').waitFor();
+    assert.equal(await legacyPage.locator('#error').textContent(),'x-tt-env does not support append. Use Set instead.');
+    await language('中文');await legacyPage.getByText('x-tt-env 不支持追加，请使用设置操作。',{exact:true}).waitFor();
+    await language('English');await legacyPage.getByText('x-tt-env does not support append. Use Set instead.',{exact:true}).waitFor();await legacyPage.close();
+    console.log('PASS legacy Chinese worker error renders in English and retranslates on language switch');
     await language('中文');await page.getByRole('button',{name:'更多操作',exact:true}).click();await page.getByRole('menuitem',{name:'导入配置…',exact:true}).click();await page.getByLabel('配置 JSON',{exact:true}).fill('{bad');await page.getByRole('button',{name:'导入并暂停',exact:true}).click();assert.match(await page.getByRole('alert').textContent(),/JSON 格式错误/);await page.getByRole('button',{name:'返回编辑器',exact:true}).click();
     await page.getByRole('button',{name:'配置操作',exact:true}).click();await page.getByRole('menuitem',{name:'重命名…',exact:true}).click();await page.getByLabel('配置名称',{exact:true}).fill('');await page.getByRole('button',{name:'保存名称',exact:true}).click();assert(await page.getByText('请输入配置名称。',{exact:true}).isVisible());await page.getByRole('button',{name:'关闭',exact:true}).click();
     await page.getByRole('button',{name:'更多操作',exact:true}).click();await page.getByRole('menuitem',{name:'导出配置…',exact:true}).click();await page.getByRole('button',{name:'选择 JSON',exact:true}).click();await page.getByText('已选中，按 Ctrl / Cmd + C 复制。',{exact:true}).waitFor();await page.getByRole('button',{name:'关闭通知',exact:true}).click();await page.getByRole('button',{name:'返回编辑器',exact:true}).click();
