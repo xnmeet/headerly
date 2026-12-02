@@ -3,4 +3,5 @@ work/
 .playwright-cli/
 outputs/*.zip
 outputs/store/*.zip
+outputs/landing/
 .DS_Store

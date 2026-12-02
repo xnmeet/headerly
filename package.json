@@ -3,6 +3,8 @@
   "version": "1.7.0",
   "private": true,
   "scripts": {
+    "dev:landing": "vite --config vite.landing.config.mjs --host 127.0.0.1",
+    "build:landing": "vite build --config vite.landing.config.mjs",
     "test": "node --test tests/core.test.cjs tests/engine.test.cjs tests/history.test.cjs tests/i18n.test.cjs tests/share.test.cjs tests/share-controller.test.cjs",
     "test:share": "node tests/share.e2e.cjs",
     "test:i18n": "node tests/i18n.e2e.cjs",
