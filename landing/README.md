@@ -24,6 +24,7 @@ No internal network, company service, authentication, or backend is required to 
 
 - English by default; a Chinese language toggle is included.
 - Interactive request/response editor, profile presets, row/global enablement, add/delete/reset, and copy of the resulting header text.
+- SVG traffic scene animates packets and payloads along curved browser → Headerly → server paths, with a separate response route. Six scenarios demonstrate Set, Append, Remove, Cookie replacement, response editing, and URL filter bypass. Packets change color and payload after processing; controls select the scenario, pause animation, or disable rules. Animation stops offscreen and honors reduced-motion preferences.
 - Radix sharing dialog demonstrates explicit recipient confirmation. It does not modify browser headers, import extension settings, or open a destination page.
 - FAQ explains scope, sensitive values, Cookie replacement, and JSON migration.
 - ZIP download links use a public TOS-backed file URL. The archive contains the extension manifest at its root for unpacked installation.
@@ -47,3 +48,5 @@ Release metadata and the download URL live in `release.tsx`. The file was retrie
 ## Verification
 
 Build and TypeScript checks; live Chrome review at 1440 × 1000 and 390 × 844; no mobile horizontal overflow. Verified edit, pause, add/delete, response switching, reset, and English/Chinese share-preview interactions. No browser console errors observed.
+
+Traffic scene verification covers all six transformations, disabled-rule bypass, excluded/matching URL behavior, response routing, pause/resume, English/Chinese layout, mobile overflow, and reduced-motion handling.
