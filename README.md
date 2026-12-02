@@ -1,8 +1,8 @@
 # Headerly
 
-Nothing 风格的浏览器工具栏 Popup，用 KV 直接修改请求头与响应头。
+Nothing 风格的浏览器 Header 编辑器，用 KV 直接修改请求头与响应头，支持原生 Popup 和页面浮层。
 
-`outputs/extension/` 是已构建、可直接加载的 Manifest V3 扩展。1.7.0 使用 React + shadcn/ui + Radix + Tailwind，全部代码随扩展打包，不依赖远程脚本。`outputs/index.html` 是隔离的网页预览，不修改网络。
+`outputs/extension/` 是已构建、可直接加载的 Manifest V3 扩展。当前版本 1.8.1 使用 React + shadcn/ui + Radix + Tailwind，全部代码随扩展打包，不依赖远程脚本。`outputs/index.html` 是隔离的网页预览，不修改网络。
 
 ## 分享当前页面与配置（1.7.0）
 
@@ -17,6 +17,20 @@ Nothing 风格的浏览器工具栏 Popup，用 KV 直接修改请求头与响�
 Popup 固定为 500 × 480 px，采用 Nothing 点阵字标与紧凑的 shadcn/ui 组件。默认英文、暗色；暗色使用深灰、橙色与奶油白，亮色使用黑白灰。更多操作菜单支持切换语言和主题，选择会在本机保存。英文分区标题使用点阵，中文使用系统字体。左右容器等高、圆角一致，中间间距 2px，无虚线和尖角缺口。输入框高 28px，聚焦无新增边框或外圈；选中值使用适合背景的文字颜色。请求头添加按钮位于分区标题右侧，Add 菜单位于配置标题右侧，底部不设操作栏。
 
 ## 安装
+
+### 打开方式
+
+在「更多操作 → Opening mode / 打开方式」选择 Browser popup / 原生 Popup 或 Page overlay / 页面浮层，偏好保存在本机。1.8.0 默认使用页面浮层，保留已有用户主动选择的打开方式。切换后下次点击工具栏图标使用所选方式，两种界面共用配置、主题、语言和历史记录。
+
+页面浮层距网页右侧 220px、顶部 12px，最大 500 × 480 px；窄窗口下自动缩小右侧间距和面板尺寸，保留至少 12px 的左右边距。可通过右上角关闭、Escape、点击页面其他位置或再次点击插件图标收起。Chrome 不提供工具栏图标坐标，因此不能精确跟随任意图标位置。浏览器内置页、商店页、权限不足或 CSP 阻止嵌入时回退原生 Popup；Chrome 120–126 可能需要再点一次工具栏图标。
+
+浮层使用独立扩展源 iframe、closed Shadow DOM 和非模态 top-layer 容器，不修改页面样式、不占页面布局、不锁页面滚动。页面 CSS 不能进入编辑器，编辑器的 CSS 和 Radix portal 留在 iframe 内；配置只通过扩展消息传递，页面没有配置读写桥接。每次打开生成随机会话标识并绑定标签页和文档，拒绝页面伪造 iframe 打开编辑器。页面拥有自身 DOM，恶意脚本仍可移除宿主节点，不能保证在主动破坏 DOM 的页面上永久显示。
+
+这次更新增加了按需注入使用的 scripting 权限，加载已有开发版时需在扩展管理页重新加载。
+
+浮层进入使用 180ms 的淡入、轻微下移和缩放，退出使用 120ms 的淡出收起；尊重系统“减少动态效果”。切换标签页、页面隐藏或浏览器窗口失焦时自动收起，切回后不自动重开，关闭前等待编辑保存。二级菜单使用 11px 字号、24px 行高。
+
+### 加载开发版
 
 1. Chrome 打开 `chrome://extensions`（Edge 为 `edge://extensions`）。
 2. 打开开发者模式，点击“加载已解压的扩展程序”。
@@ -37,6 +51,7 @@ Popup 固定为 500 × 480 px，采用 Nothing 点阵字标与紧凑的 shadcn/u
 - 名称输入框无下拉箭头；仅有匹配历史时显示候选列表，无历史或无匹配时不弹出空状态。
 - 配置新建、切换、重命名、复制、删除；行右侧直接删除，不弹出通知。
 - 配置在左侧票根栏内直接切换；当前配置管理菜单提供重命名、复制和删除。超过可视高度时配置列表独立滚动。
+- 点击侧栏配置后，Delete / Backspace 可直接删除选中的配置，不确认、不通知；自动选中并聚焦相邻配置，同时暂停规则。保留最后一份配置，长按不连续触发；输入框和宿主页面快捷键不受影响。
 - 包含 / 排除 URL（`*` 通配符）、请求方法、资源类型、真实标签页绑定。
 - 自动保存草稿；离开整行或 Enter 后提交；错误保留最后有效配置。
 - Headerly JSON 导入导出；导入后暂停；敏感值从导出中移除。
@@ -45,7 +60,7 @@ Popup 固定为 500 × 480 px，采用 Nothing 点阵字标与紧凑的 shadcn/u
 
 ## 权限与数据
 
-`storage` 保存本机配置；`declarativeNetRequestWithHostAccess` 执行修改；HTTP / HTTPS 主机权限支持默认全站修改和跨域请求。没有内容脚本、远程脚本、分析上报或云同步。
+`storage` 保存本机配置；`declarativeNetRequestWithHostAccess` 执行修改；HTTP / HTTPS 主机权限支持默认全站修改和跨域请求。`scripting` 仅在选择页面浮层并点击图标时注入容器脚本，运行于隔离世界，没有常驻全站内容脚本。没有远程脚本、分析上报或云同步。
 
 Authorization、Cookie、名字含 Token / API Key / Secret 的 Header 值不会写入本地持久存储；这些名称的行在浏览器重启后清空并停用。其他自定义名称不会自动识别为敏感字段。会话规则同样只驻留当前浏览器会话。
 
@@ -64,6 +79,7 @@ npm run test:components
 npm run test:history
 npm run test:history-compat
 npm run test:popup
+npm run test:opening
 npm run package
 ```
 
@@ -72,6 +88,8 @@ npm run package
 Cookie 端到端检查覆盖真实 HTTP 回显、多行合并、原有 Cookie 替换与恢复、浏览器 Cookie 存储不变、URL / 方法 / 资源 / 标签页过滤、停用与删除、配置切换、导出脱敏与重启清空。
 
 组件检查额外覆盖菜单键盘焦点恢复、Select 切换及 Escape、Dialog 焦点锁定、嵌套菜单和下拉列表在 Popup 内避让、按钮尺寸与页面溢出。`node scripts/screenshots.cjs` 可重新生成真实加载扩展的截图。
+
+打开方式检查覆盖切换与持久化、强全局 CSS 隔离、页面布局保持、真实请求编辑、各关闭方式、伪造 iframe 拒绝、小窗口适配、导航清理和受限页面回退。
 
 ## 结构
 

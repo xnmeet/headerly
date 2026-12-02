@@ -74,6 +74,7 @@ class PopupStore {
     this.save(state,mode==='apply');
   }
   commit=()=>{if(this.view.editing)this.change(()=>{},'apply')};
+  async flush(){this.commit();await Promise.all([this.queue,this.historyQueue])}
   editHeader(section:Section,id:string,field:'name'|'value'|'comment',value:string){
     this.change((_s,p)=>{p[section].find(row=>row.id===id)![field]=value},'draft');
   }
@@ -144,6 +145,13 @@ class PopupStore {
   newProfile(){
     this.commit();const p=C.profile(t('Profile '+(this.view.state.profiles.length+1)));
     this.change(s=>{if(s.profiles.length>=20)throw Error('Up to 20 profiles.');s.profiles.push(p);s.active=p.id});return p.request[0].id;
+  }
+  deleteSelectedProfile(id:string){
+    const {state}=this.view,index=state.profiles.findIndex(p=>p.id===id);
+    if(state.profiles.length<=1||id!==state.active||index<0)return;
+    const next=state.profiles[index+1]??state.profiles[index-1];
+    this.change(s=>{s.profiles=s.profiles.filter(p=>p.id!==id);s.active=next.id;s.paused=true});
+    return next.id;
   }
   async toggleTab(){
     const p=current(this.view.state);

@@ -1,12 +1,33 @@
-importScripts('core.js', 'i18n.js', 'engine.js', 'history.js', 'share.js', 'share-controller.js');
+importScripts('core.js', 'i18n.js', 'engine.js', 'history.js', 'share.js', 'share-controller.js', 'launcher.js');
 const engine = new HeaderlyEngine(chrome);
 const sharing = new HeaderlyShareController(chrome,engine);
 const ready = engine.init();
+const launcher = new HeaderlyLauncher(chrome);
+const launcherReady = launcher.init();
+chrome.action.onClicked.addListener(tab=>launcherReady.then(()=>launcher.toggle(tab)).catch(console.error));
+chrome.tabs.onActivated.addListener(({tabId,windowId})=>launcherReady.then(()=>launcher.activated(tabId,windowId)).catch(()=>{}));
+chrome.windows.onFocusChanged.addListener(windowId=>launcherReady.then(()=>launcher.focused(windowId)).catch(()=>{}));
 chrome.runtime.onMessage.addListener((message, sender, respond) => {
   if (sender.id !== chrome.runtime.id || !message?.type?.startsWith('headerly:')) return;
+  if(message.type==='headerly:overlay-dismiss'||message.type==='headerly:overlay-failed'){
+    launcherReady.then(()=>launcher.hostMessage(message,sender)).then(respond,error=>respond({ok:false,error:error.message}));
+    return true;
+  }
+  if(message.type==='headerly:opening-set'){
+    // Closing an overlay asks its UI to flush edits through the engine; do not hold that queue.
+    launcherReady.then(async()=>{
+      if(!await launcher.authorized(sender))throw Error('This panel has expired. Reopen Headerly.');
+      return launcher.setMode(message.mode);
+    }).then(respond,error=>respond({ok:false,error:error.message}));
+    return true;
+  }
   engine.enqueue(async () => {
-    await ready;
-    if(message.type.startsWith('headerly:share-'))return sharing.handle(message,sender);
+    await Promise.all([ready,launcherReady]);
+    if(!await launcher.authorized(sender))throw Error('This panel has expired. Reopen Headerly.');
+    if(message.type==='headerly:overlay-init')return launcher.frameReady(sender);
+    if(message.type==='headerly:overlay-close')return launcher.close(sender.tab.id);
+    if(message.type==='headerly:opening-get')return {ok:true,mode:launcher.mode};
+    if(message.type.startsWith('headerly:share-'))return sharing.handle(message,sender,message.type==='headerly:share-create');
     if (message.type === 'headerly:get') {
       const stored = (await chrome.storage.local.get(HeaderlyHistory.KEY))[HeaderlyHistory.KEY];
       const headerNames = HeaderlyHistory.remember(stored, []);
@@ -25,9 +46,14 @@ chrome.runtime.onMessage.addListener((message, sender, respond) => {
   return true;
 });
 chrome.tabs.onRemoved.addListener(tabId => {
+  void launcher.close(tabId);
   engine.enqueue(async () => {await ready; await sharing.removed(tabId); await engine.tabRemoved(tabId);}).catch(console.error);
 });
 chrome.tabs.onUpdated.addListener((tabId,change,tab)=>{
+  if(change.url||change.status==='loading'){
+    void launcher.close(tabId);
+    void launcherReady.then(()=>launcher.tab(tab));
+  }
   const url=change.url || (change.status==='loading'?tab.url:null);
   if(url?.includes(HeaderlyShare.MARKER))engine.enqueue(async()=>{await ready;await sharing.capture(tabId,url)}).catch(console.error);
 });

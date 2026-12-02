@@ -32,10 +32,10 @@
       if(!await this.isPreview(sender))throw Error('Open the share preview again.');
       return {...value,tabId};
     }
-    async handle(message,sender){
+    async handle(message,sender,trustedEditor=false){
       if(message.type==='headerly:share-create'){
-        if(sender.url!==this.api.runtime.getURL('popup.html'))throw Error('Open the Headerly popup to share.');
-        const [tab]=await this.api.tabs.query({active:true,currentWindow:true});
+        if(!trustedEditor&&sender.url!==this.api.runtime.getURL('popup.html'))throw Error('Open the Headerly popup to share.');
+        const tab=trustedEditor&&sender.frameId>0?await this.api.tabs.get(sender.tab.id):(await this.api.tabs.query({active:true,currentWindow:true}))[0];
         if(!tab?.url || !/^https?:/.test(tab.url))throw Error('Open an HTTP or HTTPS page first.');
         const p=this.engine.state.profiles.find(p=>p.id===this.engine.state.active);
         if(p.error)throw Error(p.error);

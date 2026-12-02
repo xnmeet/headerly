@@ -1,7 +1,7 @@
-Headerly 1.7.0 · React + shadcn/ui
+Headerly 1.8.1 · React + shadcn/ui
 
 Install
-1. Extract Headerly-1.7.0.zip.
+1. Extract Headerly-1.8.1.zip.
 2. Open chrome://extensions (or edge://extensions).
 3. Enable Developer mode and choose Load unpacked.
 4. Select this extension folder and pin Headerly to the toolbar.
@@ -12,6 +12,10 @@ or leave the row. Changes apply to subsequent requests; refresh the page
 manually. The top switch pauses or resumes all changes.
 
 Controls
+Page overlay is the default opening mode. More actions > Opening mode switches
+between Page overlay and Browser popup; existing preferences are preserved.
+The overlay closes on outside click, Escape, tab switch or window focus loss,
+and saves edits before closing. Protected pages use the native popup.
 The popup is 500 × 480px with Chinese / English labels and a compact rounded theme.
 Use the left profile rail to switch profiles. Use + inside Request or
 Response / Cookie to add a row, and Add at the top for responses, cookies or filters.

@@ -1,11 +1,12 @@
 {
   "name": "headerly",
-  "version": "1.7.0",
+  "version": "1.8.1",
   "private": true,
   "scripts": {
     "dev:landing": "vite --config vite.landing.config.mjs --host 127.0.0.1",
     "build:landing": "vite build --config vite.landing.config.mjs",
-    "test": "node --test tests/core.test.cjs tests/engine.test.cjs tests/history.test.cjs tests/i18n.test.cjs tests/share.test.cjs tests/share-controller.test.cjs",
+    "test": "node --test tests/core.test.cjs tests/engine.test.cjs tests/history.test.cjs tests/i18n.test.cjs tests/share.test.cjs tests/share-controller.test.cjs tests/launcher.test.cjs",
+    "test:opening": "node tests/opening.e2e.cjs",
     "test:share": "node tests/share.e2e.cjs",
     "test:i18n": "node tests/i18n.e2e.cjs",
     "test:theme": "node tests/theme.e2e.cjs",
@@ -17,8 +18,8 @@
     "test:popup": "node tests/popup.e2e.cjs",
     "dev": "vite",
     "build": "vite build",
-    "check": "tsc --noEmit && node --check outputs/extension/background.js && node --check outputs/extension/core.js && node --check outputs/extension/engine.js && node --check outputs/extension/share.js && node --check outputs/extension/share-controller.js",
-    "package": "npm run build && cd outputs && zip -r Headerly-1.7.0.zip extension"
+    "check": "tsc --noEmit && node --check outputs/extension/background.js && node --check outputs/extension/core.js && node --check outputs/extension/engine.js && node --check outputs/extension/share.js && node --check outputs/extension/share-controller.js && node --check outputs/extension/launcher.js && node --check outputs/extension/overlay-host.js",
+    "package": "npm run build && cd outputs/extension && zip -r ../Headerly-1.8.1.zip . -x '*.DS_Store'"
   },
   "dependencies": {
     "react":"19.3.1", "react-dom":"19.3.1", "radix-ui":"1.8.1", "lucide-react":"1.84.0",

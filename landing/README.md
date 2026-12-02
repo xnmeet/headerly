@@ -36,10 +36,10 @@ The stylesheet uses DM Sans and Space Mono from Google Fonts, with system fallba
 
 ## Extension download
 
-Version 1.7.0, 195651 bytes. SHA-256:
+Version 1.8.1, 204314 bytes. Page overlay is the default for users without a saved opening-mode preference. SHA-256:
 
 ```text
-e13a0b422b0f1f045b17ce79d9fa28186d3a93e5e99c06091118ff0544a4618c
+4e6d320fbf8eba77e895fb3151b1dd0f20684ce86153d7df1bc8cf4e23e7286d
 ```
 
 Release metadata and the download URL live in `release.tsx`. The file was retrieved without authentication and verified byte-for-byte against the release ZIP. Upload credentials and service configuration are not included in this repository.
