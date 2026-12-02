@@ -1,0 +1,15 @@
+.site-header .store-entry:disabled{opacity:1;color:#99988f;border-color:#383838;cursor:default;transform:none}
+.store-entry .store-status{font-size:9px;color:#7f7e77;border-left:1px solid #454545;padding-left:10px}
+.install{padding-block:66px;border-bottom:1px solid var(--line)}
+.install-heading{display:flex;align-items:end;justify-content:space-between;gap:25px}
+.install-heading .eyebrow{margin-bottom:16px}
+.install h2{font-size:32px;letter-spacing:-1px;font-weight:450}
+.release-meta{font-family:'Space Mono',monospace;font-size:10px;color:#898880;white-space:nowrap;padding-bottom:4px}
+.install-steps{display:grid;grid-template-columns:1fr 1fr 1fr;list-style:none;gap:40px;margin:34px 0 0;padding:0}
+.install-steps li{border-top:1px solid var(--line);padding-top:20px}
+.install-steps li>span{font-family:'Space Mono',monospace;font-size:10px;color:#83827b}
+.install-steps h3{font-size:17px;font-weight:500;margin:13px 0 10px}
+.install-steps p{font-size:13px;line-height:1.85;color:#9b9a93;max-width:320px}
+.install-steps code{font-family:'Space Mono',monospace;font-size:11px;color:#d2d1c8;white-space:nowrap}
+@media(max-width:800px){.site-header .store-entry{padding:8px 12px;display:flex;flex-direction:column;gap:3px;font-size:10px}.store-entry .store-status{border:0;padding:0;font-size:8px}.install{padding-block:50px}.install-heading{flex-direction:column;align-items:start;gap:15px}.install h2{font-size:28px}.install-steps{grid-template-columns:1fr;gap:22px;margin-top:24px}.install-steps li{display:grid;grid-template-columns:26px 1fr;column-gap:12px;padding-top:18px}.install-steps li>span{grid-row:1/3;padding-top:4px}.install-steps h3{margin:0 0 6px}.install-steps p{grid-column:2;max-width:100%}.brand{width:135px}.nav-actions{gap:10px}}
+@media(max-width:420px){.site-header{gap:12px}.site-header .store-entry{font-size:9px;padding:7px 10px}.brand{width:126px}.nav-actions{gap:4px}.language{padding:6px}}

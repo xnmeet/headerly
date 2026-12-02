@@ -26,11 +26,23 @@ No internal network, company service, authentication, or backend is required to 
 - Interactive request/response editor, profile presets, row/global enablement, add/delete/reset, and copy of the resulting header text.
 - Radix sharing dialog demonstrates explicit recipient confirmation. It does not modify browser headers, import extension settings, or open a destination page.
 - FAQ explains scope, sensitive values, Cookie replacement, and JSON migration.
-- Store calls to action link to the actual Headerly listing without asserting a particular review or release status.
+- ZIP download links use a public TOS-backed file URL. The archive contains the extension manifest at its root for unpacked installation.
+- The Chrome Web Store entry is disabled and labeled Coming soon. Only enable `release.storeAvailable` in `release.tsx` after the listing is publicly available.
+- An English/Chinese installation guide explains how to load the extracted extension in desktop Chrome.
 - Privacy and contact links use the existing public policy and support address.
 - Demo content uses `example.com` and non-sensitive sample headers only.
 
 The stylesheet uses DM Sans and Space Mono from Google Fonts, with system fallbacks. No analytics or application backend is included.
+
+## Extension download
+
+Version 1.7.0, 195651 bytes. SHA-256:
+
+```text
+e13a0b422b0f1f045b17ce79d9fa28186d3a93e5e99c06091118ff0544a4618c
+```
+
+Release metadata and the download URL live in `release.tsx`. The file was retrieved without authentication and verified byte-for-byte against the release ZIP. Upload credentials and service configuration are not included in this repository.
 
 ## Verification
 
