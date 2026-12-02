@@ -74,6 +74,9 @@ button[data-size="sm"] {height:28px;font-size:11px;}
 [data-slot="input"],[data-slot="select-trigger"] {height:28px;font-size:11px;box-shadow:none;}
 [data-slot="input"] {background:var(--field);color:var(--field-foreground);border-color:transparent;}
 [data-slot="input"]::placeholder {color:var(--field-placeholder);}
+[data-slot="textarea"].bg-field {background:var(--field);color:var(--field-foreground);caret-color:var(--field-foreground);}
+[data-slot="textarea"].bg-field::placeholder {color:var(--field-placeholder);}
+[data-slot="textarea"].bg-field::selection {background:var(--field-foreground);color:var(--field);}
 [data-slot="input"].bg-muted {background:var(--muted);color:var(--muted-foreground);border-color:var(--border);}
 [data-slot="input"].bg-muted::placeholder {color:var(--muted-foreground);}
 [data-slot="input"][aria-invalid="true"] {border-color:var(--destructive);}

@@ -27,6 +27,20 @@ const C=require('../outputs/extension/core.js');
       return [contrast(input.color,input.backgroundColor),contrast(getComputedStyle(field,'::placeholder').color,input.backgroundColor),contrast(panel.color,panel.backgroundColor)];
     });for(const ratio of ratios)assert(ratio>=4.5,`Text contrast ${ratio}`);
   };
+  const checkJsonContrast=async theme=>{
+    for(const screen of ['Export profile…','Import profiles…']){
+      await page.getByRole('button',{name:'More actions',exact:true}).click();
+      await page.getByRole('menuitem',{name:screen,exact:true}).click();
+      const field=page.getByRole('textbox',{name:'Profile JSON',exact:true});await field.waitFor();
+      if(screen.startsWith('Import'))await field.fill('{"schemaVersion":4,"profiles":[]}');
+      const ratio=await field.evaluate(el=>{
+        const lum=color=>{const rgb=color.match(/[\d.]+/g).slice(0,3).map(Number).map(n=>{n/=255;return n<=.04045?n/12.92:((n+.055)/1.055)**2.4});return rgb[0]*.2126+rgb[1]*.7152+rgb[2]*.0722};
+        const style=getComputedStyle(el),a=lum(style.color),b=lum(style.backgroundColor);return(Math.max(a,b)+.05)/(Math.min(a,b)+.05);
+      });assert(ratio>=4.5,`${theme} ${screen} contrast: ${ratio}`);
+      if(screen.startsWith('Export')){assert.match(await field.inputValue(),/schemaVersion/);await page.screenshot({path:path.resolve(`outputs/export-${theme}.png`),animations:'disabled'});}
+      await page.getByRole('button',{name:'Back to editor',exact:true}).click();
+    }
+  };
   try{
     await launch();assert.equal(await page.locator('html').getAttribute('data-theme'),'dark');
     const state=C.fresh(),p=state.profiles[0];p.name='API Staging';p.request=[C.row('X-TT-Env','boe'),C.row('X-Debug','true')];p.request[1].enabled=false;p.response=[C.row('X-Response','ok')];state.profiles.push(C.profile('DEV Local'),C.profile('PROD Live'));
@@ -35,11 +49,11 @@ const C=require('../outputs/extension/core.js');
     const second=await context.newPage();await second.goto(url);await second.locator('#app').waitFor();
     await switchTheme('Light');await second.waitForFunction(()=>document.documentElement.dataset.theme==='light');await second.close();
     await page.reload();await page.getByLabel('Request header 1 value',{exact:true}).waitFor();await page.mouse.move(490,470);
-    await checkContrast();await page.screenshot({path:path.resolve('outputs/screenshots-shadcn/25-light-theme.png'),animations:'disabled'});
+    await checkContrast();await checkJsonContrast('light');await page.screenshot({path:path.resolve('outputs/screenshots-shadcn/25-light-theme.png'),animations:'disabled'});
     await page.getByRole('button',{name:'Request header 1 actions',exact:true}).click();
     const select=page.getByRole('combobox',{name:'Request header 1 operation',exact:true});assert.match(await select.textContent(),/Set/);await select.click();await page.getByRole('option',{name:'Append',exact:true}).waitFor();
     await page.screenshot({path:path.resolve('outputs/screenshots-shadcn/26-light-select.png'),animations:'disabled'});await page.keyboard.press('Escape');await page.getByRole('button',{name:'Close row actions',exact:true}).click();
-    await switchTheme('Dark');await checkContrast();await page.screenshot({path:path.resolve('outputs/screenshots-shadcn/27-dark-theme.png'),animations:'disabled'});
+    await switchTheme('Dark');await checkContrast();await checkJsonContrast('dark');await page.screenshot({path:path.resolve('outputs/screenshots-shadcn/27-dark-theme.png'),animations:'disabled'});
     await switchTheme('Light');assert.equal(await page.getByLabel('Request header 1 value',{exact:true}).inputValue(),'boe');
     await context.close();context=null;await launch();assert.equal(await page.locator('html').getAttribute('data-theme'),'light');assert.equal(await page.getByLabel('Request header 1 value',{exact:true}).inputValue(),'boe');
     console.log('PASS light/dark menu, text contrast, cross-popup sync, restart persistence and unchanged header values');
