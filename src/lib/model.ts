@@ -1,5 +1,5 @@
-import '../../outputs/extension/core.js';
-import '../../outputs/extension/history.js';
+import '../../extension/core.js';
+import '../../extension/history.js';
 
 export type Section = 'request' | 'response' | 'cookie';
 export type Operation = 'set' | 'append' | 'remove';

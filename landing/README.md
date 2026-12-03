@@ -1,52 +1,29 @@
-# Headerly landing page
+# Headerly landing page / 落地页
 
-Standalone React + Vite landing page. It does not import or modify the extension runtime.
+[Public website / 公网官网](https://headerly.vercel.app/) · [Downloads / 下载](https://github.com/xnmeet/headerly/releases/latest)
 
-## Local development
+Standalone React + Vite website. Its demo does not modify browser requests. English and Chinese are supported.
+
+独立 React + Vite 落地页，演示不修改浏览器请求，支持中英文。
+
+## Local development / 本地开发
 
 ```sh
+npm ci
 npm run dev:landing
-```
-
-## Build for static hosting
-
-```sh
 npm run build:landing
-cd outputs/landing
-zip -r ../Headerly-landing-preview.zip .
 ```
 
-Publish the contents of `outputs/landing/` to any static host, with `index.html` as the entry page. All built asset paths are relative, so the build also supports subdirectory hosting. The generated output and ZIP archive are excluded from version control and can be reproduced using the commands above.
+Deploy the generated `outputs/landing/` directory to a static host. Asset URLs are relative. Generated output is ignored by Git; do not upload source directories or credentials as website assets.
 
-No internal network, company service, authentication, or backend is required to run the landing page.
+将生成的 `outputs/landing/` 部署到静态托管。资源路径是相对地址，构建产物不纳入 Git；不要将源码目录或凭证作为网页资源上传。
 
-## Content and interaction
+## Release metadata / 发布信息
 
-- English by default; a Chinese language toggle is included.
-- Interactive request/response editor, profile presets, row/global enablement, add/delete/reset, and copy of the resulting header text.
-- SVG traffic scene animates packets and payloads along curved browser → Headerly → server paths, with a separate response route. Six scenarios demonstrate Set, Append, Remove, Cookie replacement, response editing, and URL filter bypass. Packets change color and payload after processing; controls select the scenario, pause animation, or disable rules. Animation stops offscreen and honors reduced-motion preferences.
-- Radix sharing dialog demonstrates explicit recipient confirmation. It does not modify browser headers, import extension settings, or open a destination page.
-- FAQ explains scope, sensitive values, Cookie replacement, and JSON migration.
-- ZIP download links use a public TOS-backed file URL. The archive contains the extension manifest at its root for unpacked installation.
-- The Chrome Web Store entry is disabled and labeled Coming soon. Only enable `release.storeAvailable` in `release.tsx` after the listing is publicly available.
-- An English/Chinese installation guide explains how to load the extracted extension in desktop Chrome.
-- Privacy and contact links use the existing public policy and support address.
-- Demo content uses `example.com` and non-sensitive sample headers only.
+The extension download URL, version, file size, SHA-256, and store availability are defined in `release.tsx`. Downloads point to the public GitHub Release. Keep the store entry disabled until the listing is publicly available.
 
-The stylesheet uses DM Sans and Space Mono from Google Fonts, with system fallbacks. No analytics or application backend is included.
+插件下载地址、版本、文件大小、SHA-256 和商店可用状态统一配置在 `release.tsx`。下载指向公开 GitHub Release，商店公开前不开放安装入口。
 
-## Extension download
+The deployed website can be newer than this source checkout. Deployment and source synchronization are separate actions; this document does not claim that a local build matches the live site.
 
-Version 1.8.1, 204314 bytes. Page overlay is the default for users without a saved opening-mode preference. SHA-256:
-
-```text
-4e6d320fbf8eba77e895fb3151b1dd0f20684ce86153d7df1bc8cf4e23e7286d
-```
-
-Release metadata and the download URL live in `release.tsx`. The file was retrieved without authentication and verified byte-for-byte against the release ZIP. Upload credentials and service configuration are not included in this repository.
-
-## Verification
-
-Build and TypeScript checks; live Chrome review at 1440 × 1000 and 390 × 844; no mobile horizontal overflow. Verified edit, pause, add/delete, response switching, reset, and English/Chinese share-preview interactions. No browser console errors observed.
-
-Traffic scene verification covers all six transformations, disabled-rule bypass, excluded/matching URL behavior, response routing, pause/resume, English/Chinese layout, mobile overflow, and reduced-motion handling.
+已部署官网可能比当前源码更新。部署与源码同步分别管理，本文不将本地构建等同于线上版本。

@@ -1,7 +1,7 @@
 const {chromium}=require('playwright');
 const path=require('node:path');
 const assert=require('node:assert/strict');
-const C=require('../outputs/extension/core.js');
+const C=require('../extension/core.js');
 (async()=>{
   const extension=path.resolve('outputs/extension');
   const context=await chromium.launchPersistentContext('',{channel:'chromium',headless:true,viewport:{width:500,height:480},args:[`--disable-extensions-except=${extension}`,`--load-extension=${extension}`]});

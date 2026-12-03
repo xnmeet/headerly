@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="outputs/extension/icons/source.svg" alt="Headerly" width="64" height="64" />
+<img src="extension/icons/source.svg" alt="Headerly" width="64" height="64" />
 
 # Headerly
 
@@ -103,10 +103,11 @@ The landing page lives in `landing/`; run `npm run dev:landing` to preview it. I
 | Path | Purpose |
 | --- | --- |
 | `src/` | Editor UI, shared components, and client state |
-| `outputs/extension/` | Extension runtime and built editor assets |
+| `extension/` | Extension runtime source, manifest, locales, and static assets |
+| `outputs/` | Generated builds and screenshots; ignored by Git |
 | `landing/` | Public website and interactive demo |
 | `tests/` | Unit and real-browser tests |
-| [Implementation notes](docs/implementation-notes.zh-CN.md) | Detailed implementation and historical verification notes, in Chinese |
+| [Development guide](docs/DEVELOPMENT.md) | Build, package, and repository conventions / 构建与仓库约定 |
 
 ## Feedback
 

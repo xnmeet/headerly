@@ -1,5 +1,5 @@
 const {test}=require('node:test'),assert=require('node:assert/strict');
-const Launcher=require('../outputs/extension/launcher.js');
+const Launcher=require('../extension/launcher.js');
 function fixture(){
   const local={},session={},popups=new Map(),calls=[],tabs=[{id:1,url:'https://example.com/',windowId:1},{id:2,url:'chrome://extensions',windowId:1}];
   const area=data=>({get:async key=>key===null?{...data}:({[key]:data[key]}),set:async value=>Object.assign(data,value),remove:async key=>{delete data[key]}});

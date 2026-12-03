@@ -1,5 +1,5 @@
 const {chromium}=require('playwright'),path=require('node:path'),fs=require('node:fs/promises'),assert=require('node:assert/strict'),http=require('node:http');
-const C=require('../outputs/extension/core.js');
+const C=require('../extension/core.js');
 (async()=>{
   const server=http.createServer((req,res)=>{
     if(req.url==='/echo'){res.setHeader('Content-Type','application/json');res.end(JSON.stringify(req.headers));return}

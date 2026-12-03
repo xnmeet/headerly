@@ -1,7 +1,7 @@
 /* Cookie UI, real HTTP requests and browser cookie storage in an isolated profile. */
 const {chromium}=require('playwright');
 const http=require('node:http'),path=require('node:path'),fs=require('node:fs/promises'),assert=require('node:assert/strict');
-const C=require('../outputs/extension/core.js');
+const C=require('../extension/core.js');
 (async()=>{
   const server=http.createServer((req,res)=>{res.setHeader('Cache-Control','no-store');if(req.url==='/page'){res.setHeader('Content-Type','text/html');res.end('<title>Cookie test</title>');return}res.setHeader('Content-Type','application/json');res.end(JSON.stringify({cookie:req.headers.cookie||''}));});
   await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));

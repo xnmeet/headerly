@@ -1,7 +1,7 @@
 /* Actual extension interception, consent and subsequent HTTP headers. */
 const {chromium}=require('playwright');
 const http=require('node:http'),path=require('node:path'),fs=require('node:fs/promises'),assert=require('node:assert/strict');
-const C=require('../outputs/extension/core.js'),S=require('../outputs/extension/share.js');
+const C=require('../extension/core.js'),S=require('../extension/share.js');
 (async()=>{
   const requests=[];
   const server=http.createServer((req,res)=>{requests.push({url:req.url,header:req.headers['x-share-test']});res.setHeader('Cache-Control','no-store');res.setHeader('Content-Type','text/html');res.end('<title>Share target</title><main>Share target</main>')});

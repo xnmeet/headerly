@@ -1,8 +1,8 @@
 const {test}=require('node:test');
 const assert=require('node:assert/strict');
-const C=require('../outputs/extension/core.js');
-const S=require('../outputs/extension/share.js');
-const I=require('../outputs/extension/i18n.js');
+const C=require('../extension/core.js');
+const S=require('../extension/share.js');
+const I=require('../extension/i18n.js');
 test('share round trips unicode names, original query/hash, operations and enabled filters',()=>{
   const p=C.profile('测试环境');p.request=[C.row('X-Env','canary'),{...C.row('X-Off','hidden'),enabled:false},{...C.row('X-Remove','ignored'),op:'remove'}];
   p.response=[C.row('X-Response','true')];p.filters=[{id:C.id(),type:'include',value:'https://example.com/*',enabled:true}];

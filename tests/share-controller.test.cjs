@@ -1,9 +1,9 @@
 const {test}=require('node:test');
 const assert=require('node:assert/strict');
-const C=require('../outputs/extension/core.js');
-require('../outputs/extension/share.js');
-const Engine=require('../outputs/extension/engine.js');
-const Controller=require('../outputs/extension/share-controller.js');
+const C=require('../extension/core.js');
+require('../extension/share.js');
+const Engine=require('../extension/engine.js');
+const Controller=require('../extension/share-controller.js');
 async function setup(){
   const data={local:{},session:{},rules:[],reject:false,navigationFail:false};
   const tab={id:7,url:'https://example.com/'},root='chrome-extension://test/';

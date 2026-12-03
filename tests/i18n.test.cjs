@@ -1,5 +1,5 @@
 const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs');
-const I=require('../outputs/extension/i18n.js');
+const I=require('../extension/i18n.js');
 test('language detection, counts and accessible row labels',()=>{
   for(const tag of ['zh','zh-CN','zh-TW','zh-Hans'])assert.equal(I.detect(tag),'zh');
   for(const tag of ['en-US','ja','de',''])assert.equal(I.detect(tag),'en');
@@ -10,7 +10,7 @@ test('language detection, counts and accessible row labels',()=>{
   assert.equal(I.translate('Switch profile: API Staging','zh'),'切换配置：API Staging');
 });
 test('all literal application errors have Chinese translations; dynamic and platform errors have fallbacks',()=>{
-  for(const file of ['outputs/extension/core.js','outputs/extension/engine.js','src/lib/store.ts','src/App.tsx','src/lib/i18n.ts']){
+  for(const file of ['extension/core.js','extension/engine.js','src/lib/store.ts','src/App.tsx','src/lib/i18n.ts']){
     const source=fs.readFileSync(file,'utf8');
     for(const match of source.matchAll(/throw Error\('([^']+)'\)/g))assert(I.zh[match[1]],`${file}: ${match[1]}`);
   }

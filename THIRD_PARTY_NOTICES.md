@@ -10,4 +10,4 @@ https://ui.shadcn.com/r/styles/new-york-v4/{component}.json
 可复现获取脚本：`node scripts/shadcn-patch.cjs | apply_patch`。重新获取前应先审阅上游变化，避免覆盖本地适配。
 
 shadcn/ui 以 MIT 许可证发布，Copyright (c) 2023 shadcn。
-许可证全文与运行时依赖声明随扩展分发，见 `outputs/extension/THIRD_PARTY_LICENSES.txt`。
+许可证全文与运行时依赖声明随扩展分发，见 `extension/THIRD_PARTY_LICENSES.txt`。

@@ -1,6 +1,6 @@
 const {test}=require('node:test');
 const assert=require('node:assert/strict');
-const {remember}=require('../outputs/extension/history.js');
+const {remember}=require('../extension/history.js');
 
 test('LRU keeps exactly six names and evicts the least recently used',()=>{
   let history=[];

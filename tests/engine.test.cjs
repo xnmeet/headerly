@@ -1,7 +1,7 @@
 const {test}=require('node:test');
 const assert=require('node:assert/strict');
-const C=require('../outputs/extension/core.js');
-const Engine=require('../outputs/extension/engine.js');
+const C=require('../extension/core.js');
+const Engine=require('../extension/engine.js');
 function fake(){
   const data={local:{},session:{},rules:[],fail:false};
   const storage=kind=>({get:async key=>C.clone({[key]:data[kind][key]??null}),set:async obj=>Object.assign(data[kind],C.clone(obj)),setAccessLevel:async()=>{}});

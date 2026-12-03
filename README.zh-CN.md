@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="outputs/extension/icons/source.svg" alt="Headerly" width="64" height="64" />
+<img src="extension/icons/source.svg" alt="Headerly" width="64" height="64" />
 
 # Headerly
 
@@ -103,10 +103,11 @@ npm run test:opening
 | 路径 | 用途 |
 | --- | --- |
 | `src/` | 编辑器 UI、共用组件与客户端状态 |
-| `outputs/extension/` | 插件运行时和编辑器构建产物 |
+| `extension/` | 插件运行时源码、Manifest、语言文件与静态资源 |
+| `outputs/` | 构建产物与截图，不纳入 Git |
 | `landing/` | 公网落地页与交互演示 |
 | `tests/` | 单元测试与真实浏览器测试 |
-| [实现记录](docs/implementation-notes.zh-CN.md) | 详细实现与历史验证记录 |
+| [开发指南](docs/DEVELOPMENT.md) | 构建、打包与仓库约定 |
 
 ## 反馈
 

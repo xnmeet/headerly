@@ -18,8 +18,8 @@
     "test:popup": "node tests/popup.e2e.cjs",
     "dev": "vite",
     "build": "vite build",
-    "check": "tsc --noEmit && node --check outputs/extension/background.js && node --check outputs/extension/core.js && node --check outputs/extension/engine.js && node --check outputs/extension/share.js && node --check outputs/extension/share-controller.js && node --check outputs/extension/launcher.js && node --check outputs/extension/overlay-host.js",
-    "package": "npm run build && cd outputs/extension && zip -r ../Headerly-1.8.1.zip . -x '*.DS_Store'"
+    "check": "tsc --noEmit && node --check extension/background.js && node --check extension/core.js && node --check extension/engine.js && node --check extension/share.js && node --check extension/share-controller.js && node --check extension/launcher.js && node --check extension/overlay-host.js",
+    "package": "npm run build && python3 scripts/package-extension.py"
   },
   "dependencies": {
     "react":"19.3.1", "react-dom":"19.3.1", "radix-ui":"1.8.1", "lucide-react":"1.84.0",

@@ -1,5 +1,5 @@
 import {useSyncExternalStore} from 'react';
-import '../../outputs/extension/i18n.js';
+import '../../extension/i18n.js';
 
 export type Locale='en'|'zh';
 export type LanguagePreference=Locale|'auto';

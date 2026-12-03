@@ -1,6 +1,6 @@
 const {test} = require('node:test');
 const assert = require('node:assert/strict');
-const C = require('../outputs/extension/core.js');
+const C = require('../extension/core.js');
 const configured = () => {const p=C.profile('test');p.request=[C.row('X-Debug','yes')];return p;};
 test('cookie rows accept empty values, preserve name case, and reject ambiguous or unsafe pairs',()=>{
   const p=configured();p.cookie=[C.row('theme','dark'),C.row('Theme',''),C.row()];

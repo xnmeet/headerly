@@ -1,6 +1,6 @@
 const {chromium}=require('playwright');
 const path=require('node:path'),fs=require('node:fs/promises'),assert=require('node:assert/strict');
-const {KEY}=require('../outputs/extension/history.js');
+const {KEY}=require('../extension/history.js');
 const extension=path.resolve('outputs/extension');
 (async()=>{
   const dir=await fs.mkdtemp(path.resolve('work/history-browser-'));

@@ -1,5 +1,5 @@
 const {chromium}=require('playwright'),path=require('node:path'),fs=require('node:fs/promises'),assert=require('node:assert/strict');
-const C=require('../outputs/extension/core.js'),I=require('../outputs/extension/i18n.js');
+const C=require('../extension/core.js'),I=require('../extension/i18n.js');
 (async()=>{
   await fs.mkdir('work',{recursive:true});const dir=await fs.mkdtemp(path.resolve('work/i18n-')),extension=path.resolve('outputs/extension');
   let context,page,url;

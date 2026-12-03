@@ -1,6 +1,6 @@
 const {chromium}=require('playwright');
 const path=require('node:path'),fs=require('node:fs/promises'),assert=require('node:assert/strict');
-const {KEY}=require('../outputs/extension/history.js');
+const {KEY}=require('../extension/history.js');
 async function waitHistory(page,accept){
   const deadline=Date.now()+5000;
   while(Date.now()<deadline){
