@@ -9,18 +9,19 @@
     return url;
   }
   function validate(data) {
-    if (!data || data.version !== 1) throw Error('Unsupported share link version.');
+    if (!data || ![1,2,3,4].includes(data.version)) throw Error('Unsupported share link version.');
     const url = target(data.url).href;
     const p = C.profile(data.name);
     p.request = data.request; p.response = data.response; p.cookie = []; p.filters = data.filters;
-    for (const section of ['request', 'response', 'filters']) {
+    p.query=data.version>=2?data.query||[]:[];p.redirects=data.version>=2?data.redirects||[]:[];
+    for (const section of ['request', 'response', 'filters','query','redirects']) {
       if (!Array.isArray(p[section])) throw Error('Invalid share link.');
       p[section] = p[section].map(r => ({...r, id:C.id(), enabled:true, comment:''}));
     }
     const clean = C.validateState({version:4, revision:0, active:p.id, profiles:[p], paused:true}).profiles[0];
     const compiled = C.compile(clean);
-    if (!compiled.request.length && !compiled.response.length) throw Error('No shareable headers.');
-    if ([...compiled.request, ...compiled.response].some(h => C.sensitive(h.name))) throw Error('Sensitive headers cannot be shared.');
+    if (!compiled.request.length && !compiled.response.length&&!compiled.query.length&&!compiled.redirects.length) throw Error('No shareable headers.');
+    if ([...compiled.request, ...compiled.response,...compiled.query].some(h => C.sensitive(h.name))) throw Error('Sensitive headers cannot be shared.');
     return {url, profile:clean, omitted:Number.isInteger(data.omitted) && data.omitted > 0 ? Math.min(data.omitted,300) : 0};
   }
   function encode(profile, url) {
@@ -28,7 +29,10 @@
     const compiled = C.compile(profile);
     let omitted = 0;
     const safe = rows => rows.filter(h => {if (C.sensitive(h.name)) {omitted++;return false}return true});
-    const data = {version:1, url:destination.href, name:profile.name, request:safe(compiled.request), response:safe(compiled.response), filters:compiled.filters, omitted};
+    const advanced=compiled.filters.some(f=>['regex','excludeRegex','initiatorDomain'].includes(f.type));
+    const modern=advanced||compiled.query.length||compiled.redirects.length||compiled.filters.some(f=>['pageDomain','requestDomain','excludeDomain'].includes(f.type));
+    const request=safe(compiled.request),response=safe(compiled.response),query=safe(compiled.query);
+    const data = {version:advanced?4:compiled.redirects.some(r=>r.mode&&r.mode!=='exact')?3:modern?2:1, url:destination.href, name:profile.name, request,response, filters:compiled.filters, ...(modern?{query,redirects:compiled.redirects}:{}),omitted};
     validate(data);
     const bytes = new TextEncoder().encode(JSON.stringify(data));
     const payload = btoa(Array.from(bytes, b=>String.fromCharCode(b)).join('')).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');

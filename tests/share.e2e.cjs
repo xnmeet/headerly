@@ -8,6 +8,7 @@ const C=require('../extension/core.js'),S=require('../extension/share.js');
   await new Promise(r=>server.listen(0,'127.0.0.1',r));
   const base='http://127.0.0.1:'+server.address().port,extension=path.resolve('outputs/extension'),dir=await fs.mkdtemp(path.resolve('work/share-test-'));
   const context=await chromium.launchPersistentContext(dir,{channel:'chromium',headless:true,viewport:{width:800,height:700},deviceScaleFactor:2,args:[`--disable-extensions-except=${extension}`,`--load-extension=${extension}`]});
+  await fs.mkdir('work/stage-regression',{recursive:true});
   try{
     const worker=context.serviceWorkers()[0]||await context.waitForEvent('serviceworker');await require('./english-fixture.cjs')(context,worker);
     const root='chrome-extension://'+new URL(worker.url()).host,popup=await context.newPage();await popup.goto(root+'/popup.html');await popup.getByLabel('Request header 1 name',{exact:true}).waitFor();
@@ -19,7 +20,7 @@ const C=require('../extension/core.js'),S=require('../extension/share.js');
     assert(requests.every(r=>!r.header));
     const before=await popup.evaluate(async()=>(await chrome.runtime.sendMessage({type:'headerly:get'})).state);
     await recipient.reload();await recipient.getByRole('button',{name:'Enable & open',exact:true}).waitFor();
-    await fs.mkdir('outputs/screenshots-shadcn',{recursive:true});await recipient.screenshot({path:'outputs/screenshots-shadcn/30-share-preview.png',animations:'disabled'});
+    await fs.mkdir('work/stage-regression',{recursive:true});await recipient.screenshot({path:'work/stage-regression/30-share-preview.png',animations:'disabled'});
     const responsePromise=recipient.waitForResponse(r=>r.url()===base+'/target?q=1');
     await recipient.getByRole('button',{name:'Enable & open',exact:true}).click();
     await recipient.waitForURL(target);const response=await responsePromise;
@@ -29,8 +30,8 @@ const C=require('../extension/core.js'),S=require('../extension/share.js');
     const other=await context.newPage();await other.goto(base+'/other');assert.equal(requests.at(-1).header,undefined);
     // Sharing from the real popup uses the active site's URL, and clipboard button is usable.
     await recipient.bringToFront();const made=await popup.evaluate(()=>chrome.runtime.sendMessage({type:'headerly:share-create'}));assert(made.ok,made.error);assert.equal(S.decode(made.link).url,target);
-    await popup.setViewportSize({width:500,height:480});await popup.getByRole('button',{name:'Share page & headers',exact:true}).click();await popup.getByLabel('Share link',{exact:true}).waitFor();assert.equal(S.decode(await popup.getByLabel('Share link',{exact:true}).inputValue()).url,target);
-    await popup.screenshot({path:'outputs/screenshots-shadcn/31-share-dialog.png',animations:'disabled'});
+    await popup.setViewportSize({width:560,height:480});await popup.getByRole('button',{name:'Share page & headers',exact:true}).click();await popup.getByLabel('Share link',{exact:true}).waitFor();assert.equal(S.decode(await popup.getByLabel('Share link',{exact:true}).inputValue()).url,target);
+    await popup.screenshot({path:'work/stage-regression/31-share-dialog.png',animations:'disabled'});
     await popup.getByRole('button',{name:'Copy link',exact:true}).click();await popup.getByRole('button',{name:'Copied',exact:true}).waitFor();
     await recipient.close();await popup.waitForFunction(async()=>(await chrome.runtime.sendMessage({type:'headerly:get'})).state.paused);
     const bad=await context.newPage();await bad.goto(base+'/#__headerly_share=invalid').catch(()=>{});await bad.waitForURL(root+'/popup.html?receive=*');await bad.getByRole('alert').waitFor();assert.equal(await bad.getByRole('button',{name:'Enable & open'}).count(),0);

@@ -4,6 +4,7 @@ import {Popover} from 'radix-ui';
 import {Check} from 'lucide-react';
 import {Input} from '@/components/ui/input';
 import {cn} from '@/lib/utils';
+import {floatingLayout} from './ui/floating-layout';
 
 type Props={value:string;names:string[];label:string;invalid:boolean;muted:boolean;onChange:(value:string)=>void;onComplete:(value:string)=>void};
 export function HeaderNameInput({value,names,label,invalid,muted,onChange,onComplete}:Props){
@@ -37,13 +38,13 @@ export function HeaderNameInput({value,names,label,invalid,muted,onChange,onComp
           else if(e.key==='Tab'||e.key==='Enter'){if(e.key==='Enter')complete(value);setOpen(false)}
         }}/>
     </div></Popover.Anchor>
-    <Popover.Portal><Popover.Content align="start" sideOffset={4} collisionPadding={12}
+    <Popover.Portal><Popover.Content data-slot="header-history-content" align="start" sideOffset={floatingLayout.triggerGap} collisionPadding={floatingLayout.collisionPadding}
       onOpenAutoFocus={e=>e.preventDefault()} onCloseAutoFocus={e=>e.preventDefault()}
       onInteractOutside={e=>{if(anchor.current?.contains(e.target as Node))e.preventDefault()}}
       className="z-50 w-[max(12.5rem,var(--radix-popover-trigger-width))] max-w-[calc(100vw-24px)] max-h-[var(--radix-popover-content-available-height)] overflow-y-auto rounded-md border bg-popover p-1 text-popover-foreground shadow-md outline-none">
       <div className="px-2 py-1 text-[10px] text-muted-foreground">{t("Recent")}</div>
-      <div id={id} role="listbox" aria-label={t("Recent header names")} className="max-h-[156px] overflow-y-auto">
-        {matches.map((name,i)=><div key={name.toLowerCase()} id={`${id}-${i}`} role="option" aria-selected={i===active} title={name}
+      <div id={id} role="listbox" aria-label={t("Recent header names")} className="max-h-[168px] overflow-y-auto">
+        {matches.map((name,i)=><div data-slot="header-history-item" key={name.toLowerCase()} id={`${id}-${i}`} role="option" aria-selected={i===active} title={name}
           className={cn('flex h-[26px] cursor-pointer items-center gap-1.5 rounded-sm px-2 font-mono text-[11px]',i===active&&'bg-accent')}
           onMouseEnter={()=>setActive(i)} onMouseDown={e=>e.preventDefault()} onClick={()=>select(name)}>
           <span className="flex-1 truncate">{name}</span>{name.toLowerCase()===value.trim().toLowerCase()&&<Check className="size-3 shrink-0"/>}

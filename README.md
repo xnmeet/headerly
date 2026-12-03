@@ -50,13 +50,29 @@ Choose **More → Opening mode** to switch between overlay and popup. Use the ex
 
 **Chrome Web Store: coming soon.** Use the ZIP release for now.
 
-1. Download **`Headerly-1.9.1.zip`** from [GitHub Releases](https://github.com/xnmeet/headerly/releases/latest). Choose the extension ZIP, not the landing-page ZIP or GitHub's source archive.
+1. Download **`Headerly-1.10.0.zip`** from [GitHub Releases](https://github.com/xnmeet/headerly/releases/latest). Choose the extension ZIP, not the landing-page ZIP or GitHub's source archive.
 2. Extract it to a folder you will keep.
 3. Open `chrome://extensions` and enable **Developer mode**.
 4. Click **Load unpacked** and select the folder containing **`manifest.json`**.
 5. Pin Headerly, open an HTTP or HTTPS page, and add your first header.
 
 To update, replace the files in that folder with the new release, then click **Reload** on the extension card. Recognized sensitive values may need to be entered again.
+
+## Agent control
+
+Configure Headerly from local commands without operating the popup:
+
+```sh
+npx skills add xnmeet/headerly --skill headerly
+```
+
+Requires Headerly 1.10.0+, Node.js 18+, and macOS / Linux. Follow the [one-time bridge setup](skills/headerly/references/setup.md) with your actual extension ID, then reload Headerly.
+
+- Temporary testing: bind an explicit tab, verify traffic, then restore. Intervening changes stop automatic restoration.
+- Persistent changes: prepare a preview, then commit that plan. Revision checks prevent overwriting newer edits.
+- Large configurations: bounded reads and edits by row ID; recognized secrets are masked by default.
+
+[Skill instructions](skills/headerly/SKILL.md) · [Protocol](skills/headerly/references/protocol.md) · [Rule reference](skills/headerly/references/rules.md)
 
 ## Local by design
 
@@ -98,7 +114,6 @@ npm run test:opening
 
 The landing page lives in `landing/`; run `npm run dev:landing` to preview it. Its embedded editor uses sample data and does not modify browser requests.
 
-**Release/source status:** the v1.9.1 Release contains verified prebuilt artifacts. The repository source may lag behind that package; see the release notes before attempting to reproduce it.
 
 | Path | Purpose |
 | --- | --- |

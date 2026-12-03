@@ -35,7 +35,10 @@
     async handle(message,sender,trustedEditor=false){
       if(message.type==='headerly:share-create'){
         if(!trustedEditor&&sender.url!==this.api.runtime.getURL('popup.html'))throw Error('Open the Headerly popup to share.');
-        const tab=trustedEditor&&sender.frameId>0?await this.api.tabs.get(sender.tab.id):(await this.api.tabs.query({active:true,currentWindow:true}))[0];
+        const params=new URL(sender.url).searchParams;
+        const workspace=trustedEditor&&params.get('view')==='workspace';
+        const tab=workspace?(params.has('sourceTab')?await this.api.tabs.get(Number(params.get('sourceTab'))).catch(()=>null):null):trustedEditor&&sender.frameId>0?await this.api.tabs.get(sender.tab.id):(await this.api.tabs.query({active:true,currentWindow:true}))[0];
+        if(workspace&&(!tab?.url||!/^https?:/.test(tab.url)))throw Error('Source page closed. Reopen the workspace from a web page.');
         if(!tab?.url || !/^https?:/.test(tab.url))throw Error('Open an HTTP or HTTPS page first.');
         const p=this.engine.state.profiles.find(p=>p.id===this.engine.state.active);
         if(p.error)throw Error(p.error);

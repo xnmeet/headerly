@@ -1,4 +1,4 @@
-"""Package the built extension; version is read from its manifest."""
+"""Package exactly the current extension tree with maximum ZIP compression."""
 from pathlib import Path
 import json
 import os

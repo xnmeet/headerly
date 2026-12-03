@@ -22,9 +22,10 @@ npm ci
 npm run check
 npm test
 npm run build
+npm run test:agent     # Protocol + isolated Chrome Native Messaging E2E
 ```
 
-Load `outputs/extension/` in Chrome's **Load unpacked** dialog. Unit tests import runtime source directly and can run before the build. Browser tests require the build and Playwright Chromium:
+Load `outputs/extension/` in Chrome's **Load unpacked** dialog. Unit tests import runtime source directly; the pretest hook builds the generated scope compiler. Browser tests require the build and Playwright Chromium:
 
 在 Chrome 中选择 **加载已解压的扩展程序**，加载 `outputs/extension/`。单元测试直接读取运行时源码，不依赖构建产物；浏览器测试需要先构建并安装 Playwright Chromium：
 

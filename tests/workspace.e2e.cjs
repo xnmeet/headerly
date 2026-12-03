@@ -1,0 +1,67 @@
+/* Installed-extension verification in a disposable Chromium profile. */
+const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=require('node:fs/promises'),path=require('node:path'),http=require('node:http');
+const C=require('../extension/core.js');
+let context,server,dir;
+(async()=>{
+  server=http.createServer((req,res)=>{res.setHeader('Cache-Control','no-store');if(req.url==='/echo'){res.setHeader('Content-Type','application/json');res.end(JSON.stringify(req.headers))}else{res.setHeader('Content-Type','text/html');res.end('<!doctype html><h1>Workspace source</h1>')}});
+  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));const base='http://127.0.0.1:'+server.address().port;
+  dir=await fs.mkdtemp('/tmp/headerly-workspace-');await fs.mkdir('work/workspace',{recursive:true});
+  context=await chromium.launchPersistentContext(dir,{channel:'chromium',headless:true,reducedMotion:'reduce',viewport:{width:1360,height:880},deviceScaleFactor:1,args:[`--disable-extensions-except=${path.resolve('outputs/extension')}`,`--load-extension=${path.resolve('outputs/extension')}`]});
+  const worker=context.serviceWorkers()[0]||await context.waitForEvent('serviceworker');await require('./english-fixture.cjs')(context,worker);
+  const popup=await context.newPage(),url=`chrome-extension://${new URL(worker.url()).host}/popup.html`;await popup.goto(url);await popup.locator('#app').waitFor();
+  const state=C.fresh(),p=state.profiles[0];p.name='API Staging';p.request=[C.row('X-Environment','staging'),C.row('X-Debug','enabled'),{...C.row('X-Disabled','off'),enabled:false}];p.response=[C.row('X-Response','active')];p.filters=[{id:C.id(),type:'requestDomain',value:'127.0.0.1',enabled:true}];state.profiles.push(C.profile('Local development'));
+  await popup.evaluate(async state=>{const old=await chrome.runtime.sendMessage({type:'headerly:get'});const r=await chrome.runtime.sendMessage({type:'headerly:update',state,revision:old.state.revision,apply:true});if(!r.ok)throw Error(r.error)},state);
+  const source=await context.newPage();await source.goto(base);await source.bringToFront();
+  const tabId=await worker.evaluate(async base=>(await chrome.tabs.query({})).find(t=>t.url===base+'/').id,base);
+  await worker.evaluate(async id=>{await launcherReady;await launcher.toggle(await chrome.tabs.get(id))},tabId);
+  await source.waitForFunction(()=>document.querySelector('[data-headerly-overlay]')?.dataset.phase==='open');
+  const frame=source.frames().find(f=>f.url().includes('/overlay.html#'));
+  await frame.getByRole('button',{name:'Add rule',exact:true}).click();await frame.getByRole('menuitem',{name:'Paste headers',exact:true}).click();
+  const dialog=frame.getByRole('dialog'),title=dialog.getByRole('heading');
+  assert.equal(await title.evaluate(el=>getComputedStyle(el).fontSize),'14px');
+  const cancel=await dialog.getByRole('button',{name:'Cancel',exact:true}).boundingBox(),add=await dialog.getByRole('button',{name:'Add',exact:true}).boundingBox();assert.equal(Math.round(cancel.y),Math.round(add.y));
+  await source.locator('[data-headerly-overlay]').screenshot({path:'work/workspace/paste-compact.png'});
+  await dialog.getByRole('button',{name:'Cancel',exact:true}).click();
+  // Leave a draft focused: opening the workspace must flush it before the overlay closes.
+  await frame.getByLabel('Request header 1 value',{exact:true}).fill('workspace-value');
+  const opened=context.waitForEvent('page');await frame.getByRole('button',{name:'Open fullscreen workspace',exact:true}).click();const ws=await opened;
+  const errors=[];ws.on('pageerror',e=>errors.push(e.message));await ws.getByLabel('Request header 1 value',{exact:true}).waitFor();
+  assert.equal(new URL(ws.url()).searchParams.get('sourceTab'),String(tabId));
+  assert.equal(await ws.locator('.workspace-label,.profile-mark').count(),0);
+  assert.equal(Math.round((await ws.locator('.profile-stub').boundingBox()).width),240);
+  assert.equal(await ws.getByLabel('Request header 1 value',{exact:true}).inputValue(),'workspace-value');
+  assert.equal(await ws.getByRole('main',{name:'Configuration overview',exact:true}).count(),0);
+  await ws.getByRole('button',{name:'Tab scope',exact:true}).click();await ws.getByRole('menuitemradio',{name:/Current tab only/}).click();
+  await ws.waitForFunction(async id=>{const s=(await chrome.runtime.sendMessage({type:'headerly:get'})).state;return s.profiles.find(p=>p.id===s.active).tabId===id},tabId);
+  assert.equal(await source.evaluate(async()=>(await (await fetch('/echo')).json())['x-environment']),'workspace-value');
+  await ws.getByRole('button',{name:'Share page & headers',exact:true}).click();await ws.getByLabel('Share link',{exact:true}).waitFor();assert((await ws.getByLabel('Share link',{exact:true}).inputValue()).startsWith(base+'/'));
+  await ws.getByRole('dialog').getByRole('button',{name:'Close',exact:true}).click();
+  assert.equal(await ws.getByRole('tab',{name:'Dashboard',exact:true}).count(),0);
+  assert.equal(await ws.locator('.dashboard-workspace,.workspace-view-tabs').count(),0);
+  await ws.getByRole('switch',{name:'Pause all changes',exact:true}).click();
+  await ws.waitForFunction(async()=>(await chrome.runtime.sendMessage({type:'headerly:get'})).state.paused);
+  assert.equal(await source.evaluate(async()=>(await (await fetch('/echo')).json())['x-environment']),undefined);
+  await ws.getByRole('switch',{name:'Resume all changes',exact:true}).click();
+  await ws.waitForFunction(async()=>!(await chrome.runtime.sendMessage({type:'headerly:get'})).state.paused);
+  assert.equal(await source.evaluate(async()=>(await (await fetch('/echo')).json())['x-environment']),'workspace-value');
+  await ws.getByLabel('Search profiles',{exact:true}).fill('local');assert.equal(await ws.locator('[data-profile-id]').count(),1);await ws.getByLabel('Search profiles',{exact:true}).fill('');
+  await ws.screenshot({path:'work/workspace/workspace-dark.png'});
+  for(const width of [1024,760,560]){await ws.setViewportSize({width,height:800});assert(await ws.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));assert(await ws.getByLabel('Request header 1 value',{exact:true}).isVisible());}
+  await ws.setViewportSize({width:1360,height:880});
+  await ws.getByRole('button',{name:'More actions',exact:true}).click();await ws.getByRole('menuitem',{name:'Theme',exact:true}).hover();await ws.getByRole('menuitemradio',{name:'Light',exact:true}).click();
+  await ws.getByRole('button',{name:'Request header 1 actions',exact:true}).click();
+  const bg=await ws.getByLabel('Request header 1 operation',{exact:true}).evaluate(el=>getComputedStyle(el).backgroundColor);assert.equal(bg,'rgb(255, 255, 255)');
+  await ws.screenshot({path:'work/workspace/workspace-light.png'});
+  await ws.getByRole('button',{name:'More actions',exact:true}).click();await ws.getByRole('menuitem',{name:'Language',exact:true}).hover();await ws.getByRole('menuitemradio',{name:'中文',exact:true}).click();await ws.getByLabel('请求头 1 值',{exact:true}).waitFor();
+  await ws.screenshot({path:'work/workspace/workspace-zh.png'});
+  // Old dashboard bookmarks fall back to the editor; no chart code or counter writes remain.
+  const oldUrl=new URL(ws.url());oldUrl.searchParams.set('panel','dashboard');await ws.goto(oldUrl.href);
+  await ws.getByLabel('请求头 1 值',{exact:true}).waitFor();assert.equal(await ws.getByLabel('请求头 1 值',{exact:true}).inputValue(),'workspace-value');
+  assert.equal(await ws.getByRole('tablist').count(),0);
+  assert.equal(await ws.evaluate(()=>performance.getEntriesByType('resource').filter(r=>r.name.includes('workspace-insights')).length),0);
+  assert.equal(await ws.evaluate(async()=>!!(await chrome.storage.local.get('headerly.activity.v1'))['headerly.activity.v1']),false);
+  assert.deepEqual(errors,[]);
+  const closed=ws.waitForEvent('close');await ws.getByRole('button',{name:'返回页面',exact:true}).click();await closed;
+  assert.equal((await worker.evaluate(async id=>chrome.tabs.get(id),tabId)).active,true);
+  console.log('PASS compact paste, workspace draft flush, tab scope/share, editor-only workspace, retired dashboard URLs, no activity collection, pause, search, 4 widths, bilingual themes, return to page');
+})().catch(e=>{console.error(e);process.exitCode=1}).finally(async()=>{await context?.close();server?.close();if(dir)await fs.rm(dir,{recursive:true,force:true})});

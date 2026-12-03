@@ -5,6 +5,8 @@ import {SharePreview} from './components/share';
 import './styles.css';
 import {initOpening,isOverlay,closeOverlay} from './lib/opening';
 import {initLocale,errorText} from './lib/i18n';
+import {isWorkspace} from './lib/workspace';
+if(isWorkspace){document.documentElement.dataset.workspace='true';document.title='Headerly · Workspace'}
 const receive=new URLSearchParams(location.search).get('receive');
 if(receive)document.documentElement.dataset.sharePreview='true';
 if(isOverlay){

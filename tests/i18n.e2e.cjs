@@ -24,14 +24,14 @@ const C=require('../extension/core.js'),I=require('../extension/i18n.js');
     await page.screenshot({path:path.resolve('outputs/screenshots-shadcn/22-chinese.png'),animations:'disabled'});
     await page.getByRole('button',{name:'添加项目',exact:true}).click();await page.getByRole('menuitem',{name:'响应',exact:true}).click();await page.getByRole('button',{name:'添加项目',exact:true}).click();await page.getByRole('menuitem',{name:'Cookie',exact:true}).click();
     for(const title of ['Request','Response','Filters']){assert.equal(await page.locator(`[data-dot-title="${title}"]`).count(),0);assert.equal(await page.locator(`[data-text-title="${title}"]`).count(),1)}
-    assert(await page.locator('[data-dot-title="Cookie"] circle').count()>20);
+    assert.equal(await page.locator('[data-text-title="Cookie"]').count(),1);
     const second=await context.newPage();await second.goto(url);await second.getByLabel('请求头 1 名称',{exact:true}).waitFor();
     await language('English');await page.getByLabel('Request header 1 name',{exact:true}).waitFor();await second.getByLabel('Request header 1 name',{exact:true}).waitFor();await second.close();
     await page.waitForFunction(async()=>/changes/.test(await chrome.action.getTitle({})));
-    for(const title of ['Request','Response','Cookie','Filters'])assert(await page.locator(`[data-dot-title="${title}"] circle`).count()>20);
+    for(const title of ['Request','Response','Cookie','Filters'])assert.equal(await page.locator(`[data-text-title="${title}"]`).count(),1);
     assert(await page.locator('svg.wordmark circle').count()>20);
     await page.screenshot({path:path.resolve('outputs/screenshots-shadcn/23-english.png'),animations:'disabled'});
-    console.log('PASS automatic locale, language switch, errors, Chinese system font, English dot titles, Headerly wordmark and cross-popup sync');
+    console.log('PASS automatic locale, language switch, errors, Chinese system font, English sans-serif titles, Headerly wordmark and cross-popup sync');
     // Reproduce a Chinese error returned by an older worker without rewriting saved data.
     const legacyPage=await context.newPage();await legacyPage.addInitScript(()=>{
       const send=chrome.runtime.sendMessage.bind(chrome.runtime);

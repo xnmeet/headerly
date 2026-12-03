@@ -1,5 +1,5 @@
 const {chromium}=require('playwright'),fs=require('node:fs/promises'),path=require('node:path');
-const C=require('../extension/core.js');
+const C=require('../outputs/extension/core.js');
 (async()=>{
   const out=path.resolve('outputs/store');await fs.mkdir(out,{recursive:true});
   const extension=path.resolve('outputs/extension');

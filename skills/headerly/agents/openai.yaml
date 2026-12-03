@@ -1,0 +1,4 @@
+interface:
+  display_name: "Headerly"
+  short_description: "Control browser request rules through local JSON commands"
+  default_prompt: "Use $headerly to configure a scoped browser integration test, verify it, and restore the previous running configuration."

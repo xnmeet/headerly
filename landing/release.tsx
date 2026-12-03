@@ -2,10 +2,10 @@ import {ArrowUpRight, Download} from 'lucide-react';
 import './release.css';
 
 export const release = {
-  version: '1.9.1',
-  bytes: 441115,
-  sha256: '34c3c8a27a4efed1ffb0bea609f176ddba8720d4ec958ff1dc3e9bc87d291d1e',
-  downloadUrl: 'https://github.com/xnmeet/headerly/releases/download/v1.9.1/Headerly-1.9.1.zip',
+  version: '1.10.0',
+  bytes: 453833,
+  sha256: '3eb3718a7761b059fcd74e7afbbf859358cea292da139e55687356faa3fb35ac',
+  downloadUrl: './downloads/Headerly-1.10.0.zip',
   storeUrl: 'https://chromewebstore.google.com/detail/headerly/lpfhgnobepfmokbmeojgfgaonfohgobl',
   // Enable only after the store listing is publicly available.
   storeAvailable: false,

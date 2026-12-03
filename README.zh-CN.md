@@ -50,7 +50,7 @@
 
 **Chrome 应用商店：待上架。** 当前请通过 ZIP 安装。
 
-1. 从 [GitHub Releases](https://github.com/xnmeet/headerly/releases/latest) 下载 **`Headerly-1.9.1.zip`**。请选择插件 ZIP，而不是落地页 ZIP 或 GitHub 自动生成的源码压缩包。
+1. 从 [GitHub Releases](https://github.com/xnmeet/headerly/releases/latest) 下载 **`Headerly-1.10.0.zip`**。请选择插件 ZIP，而不是落地页 ZIP 或 GitHub 自动生成的源码压缩包。
 2. 解压到一个保留使用的文件夹。
 3. 打开 `chrome://extensions`，启用 **开发者模式**。
 4. 点击 **加载已解压的扩展程序**，选择直接包含 **`manifest.json`** 的文件夹。
@@ -76,6 +76,22 @@
 - CSP 编辑会替换 **整条策略**。同类型的包含条件满足任一即可，不同类型需同时满足，排除条件优先。
 - Env / ModHeader 导入支持部分格式，导入后默认暂停。不支持 Mock、云同步或多配置同时叠加。
 
+## Agent 控制
+
+安装 Skill，让 Agent 通过本地命令配置 Headerly，无需操作面板：
+
+```sh
+npx skills add xnmeet/headerly --skill headerly
+```
+
+需要 Headerly 1.10.0+、Node.js 18+，支持 macOS / Linux。首次使用按 [通信桥安装指南](skills/headerly/references/setup.md) 注册实际扩展 ID，并重新加载插件。
+
+- 临时联调：指定标签页启动会话，验证后恢复；遇到其他配置变更时停止自动恢复。
+- 持久修改：先预览，再凭计划令牌提交；版本检查避免覆盖新改动。
+- 大配置：按需分页读取、按行 ID 修改，敏感值默认脱敏。
+
+[Skill 操作说明](skills/headerly/SKILL.md) · [协议](skills/headerly/references/protocol.md) · [规则能力](skills/headerly/references/rules.md)
+
 ## 本地开发
 
 React · TypeScript · shadcn/ui · Radix · Tailwind CSS · Lucide · Vite
@@ -98,7 +114,6 @@ npm run test:opening
 
 落地页源码位于 `landing/`，运行 `npm run dev:landing` 可本地预览。内嵌编辑器使用演示数据，不修改浏览器请求。
 
-**产物与源码状态：** v1.9.1 Release 提供已验证的构建产物，仓库源码可能尚未同步到该版本。尝试复现构建前，请先阅读 Release 说明。
 
 | 路径 | 用途 |
 | --- | --- |

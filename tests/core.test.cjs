@@ -37,11 +37,29 @@ test('Set, empty value, Remove and direction-specific Append compile correctly',
   assert.equal(rule.action.requestHeaders[3].value,'');
   assert.equal(rule.action.responseHeaders[0].operation,'append');
 });
-test('invalid names, duplicates, controls, non-Latin-1 and unsupported append rejected',()=>{
+test('invalid names, controls, non-Latin-1 and unsupported append rejected',()=>{
   for(const row of [C.row('bad name','a'),C.row('X-Test','a\rb'),C.row('X-Test','你好'),{...C.row('X-Other','a'),op:'append'}]){
     const p=configured();p.request.push(row);assert.throws(()=>C.compile(p));
   }
-  const p=configured();p.request.push(C.row('x-debug','b'));assert.throws(()=>C.compile(p),/Duplicate/);
+});
+test('last enabled header wins by case-insensitive name in each direction',()=>{
+  const p=configured();p.request.push(C.row('X-Other','keep'),C.row(' x-debug ','later'),{...C.row('X-DEBUG','disabled'),enabled:false},C.row());
+  p.response=[C.row('X-Debug','response-first'),C.row('x-debug','response-last')];
+  const [rule]=C.rules(C.compile(p));
+  assert.deepEqual(rule.action.requestHeaders,[{header:'x-other',operation:'set',value:'keep'},{header:'x-debug',operation:'set',value:'later'}]);
+  assert.deepEqual(rule.action.responseHeaders,[{header:'x-debug',operation:'set',value:'response-last'}]);
+  assert.equal(p.request.length,5);
+  p.request[2].enabled=false;
+  assert.equal(C.compile(p).request.find(h=>h.name.toLowerCase()==='x-debug').value,'yes');
+});
+test('winning header replaces the whole operation and is validated',()=>{
+  const p=configured();p.request=[{...C.row('X-Test','unsupported'),op:'append'},C.row('x-test','')];
+  assert.deepEqual(C.rules(C.compile(p))[0].action.requestHeaders,[{header:'x-test',operation:'set',value:''}]);
+  p.request.push({...C.row('X-TEST','ignored'),op:'remove'});
+  assert.deepEqual(C.rules(C.compile(p))[0].action.requestHeaders,[{header:'x-test',operation:'remove'}]);
+  p.request.push(C.row('x-test','bad\nvalue'));assert.throws(()=>C.compile(p),/line breaks/);
+  p.request=[C.row('Accept','first'),{...C.row('accept','last'),op:'append'}];
+  assert.deepEqual(C.rules(C.compile(p))[0].action.requestHeaders,[{header:'accept',operation:'append',value:'last'}]);
 });
 test('draft blank rows and disabled groups do not emit modifications',()=>{
   const p=configured();p.request.push(C.row());p.response=[C.row('Invalid Name','a')];p.responseOn=false;

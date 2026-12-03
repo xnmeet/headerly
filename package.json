@@ -1,12 +1,18 @@
 {
   "name": "headerly",
-  "version": "1.8.1",
+  "version": "1.10.0",
   "private": true,
   "scripts": {
+    "pretest": "node scripts/build-scope.mjs",
     "dev:landing": "vite --config vite.landing.config.mjs --host 127.0.0.1",
-    "build:landing": "vite build --config vite.landing.config.mjs",
-    "test": "node --test tests/core.test.cjs tests/engine.test.cjs tests/history.test.cjs tests/i18n.test.cjs tests/share.test.cjs tests/share-controller.test.cjs tests/launcher.test.cjs",
+    "build:landing": "vite build --config vite.landing.config.mjs && node scripts/stage-landing-download.mjs",
+    "test": "node --test tests/core.test.cjs tests/engine.test.cjs tests/history.test.cjs tests/i18n.test.cjs tests/share.test.cjs tests/share-controller.test.cjs tests/launcher.test.cjs tests/stages.test.cjs tests/env-parity.test.cjs",
     "test:opening": "node tests/opening.e2e.cjs",
+    "test:agent": "node --test tests/agent-api.test.cjs && node tests/agent-native.e2e.cjs",
+    "test:workspace": "node tests/workspace.e2e.cjs",
+    "test:capabilities": "node tests/capabilities.e2e.cjs",
+    "test:stages": "node tests/stages.e2e.cjs",
+    "test:env": "node tests/env-parity.e2e.cjs",
     "test:share": "node tests/share.e2e.cjs",
     "test:i18n": "node tests/i18n.e2e.cjs",
     "test:theme": "node tests/theme.e2e.cjs",
@@ -17,11 +23,13 @@
     "test:history-compat": "node tests/history-compat.e2e.cjs",
     "test:popup": "node tests/popup.e2e.cjs",
     "dev": "vite",
-    "build": "vite build",
+    "build": "vite build && node scripts/build-scope.mjs",
     "check": "tsc --noEmit && node --check extension/background.js && node --check extension/core.js && node --check extension/engine.js && node --check extension/share.js && node --check extension/share-controller.js && node --check extension/launcher.js && node --check extension/overlay-host.js",
     "package": "npm run build && python3 scripts/package-extension.py"
   },
   "dependencies": {
+    "gsap":"3.15.1",
+    "refa":"0.12.1", "json5":"2.2.3",
     "react":"19.3.1", "react-dom":"19.3.1", "radix-ui":"1.8.1", "lucide-react":"1.84.0",
     "class-variance-authority":"0.7.1", "clsx":"2.1.1", "tailwind-merge":"3.7.1", "sonner":"2.0.8"
   },

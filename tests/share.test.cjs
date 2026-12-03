@@ -3,6 +3,13 @@ const assert=require('node:assert/strict');
 const C=require('../extension/core.js');
 const S=require('../extension/share.js');
 const I=require('../extension/i18n.js');
+test('sharing includes only the effective last enabled duplicate header',()=>{
+  const p=C.profile('Duplicates');p.request=[C.row('X-Env','first'),C.row('x-env','last')];
+  const result=S.decode(S.encode(p,'https://example.com/').link);
+  assert.equal(result.profile.request.length,1);
+  assert.equal(result.profile.request[0].value,'last');
+  assert.equal(p.request.length,2);
+});
 test('share round trips unicode names, original query/hash, operations and enabled filters',()=>{
   const p=C.profile('测试环境');p.request=[C.row('X-Env','canary'),{...C.row('X-Off','hidden'),enabled:false},{...C.row('X-Remove','ignored'),op:'remove'}];
   p.response=[C.row('X-Response','true')];p.filters=[{id:C.id(),type:'include',value:'https://example.com/*',enabled:true}];
@@ -26,7 +33,7 @@ test('invalid, oversized, mismatched, unsafe and credential-bearing links fail c
   const good=S.encode(p,'https://example.com/').link;
   assert.throws(()=>S.decode(good.replace('example.com','evil.example')),/does not match/);
   const forge=data=>'https://example.com/#__headerly_share='+Buffer.from(JSON.stringify(data)).toString('base64url');
-  assert.throws(()=>S.decode(forge({version:2})),/Unsupported/);
+  assert.throws(()=>S.decode(forge({version:99})),/Unsupported/);
   assert.throws(()=>S.decode(forge({version:1,url:'https://example.com/',name:'x',request:[{name:'Authorization',value:'evil',op:'set'}],response:[],filters:[]})),/Sensitive/);
   p.request[0].value='x'.repeat(8192);assert.throws(()=>S.encode(p,'https://example.com/'),/8 KB/);
   p.request=[];assert.throws(()=>S.encode(p,'https://example.com/'),/No shareable/);

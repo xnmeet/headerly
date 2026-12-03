@@ -78,7 +78,7 @@ async function echo(tab,pathname='/echo',options={}){
   await configure(s=>{s.profiles[0].filters=[];s.profiles[0].request=[C.row('X-Headerly-Test','tab-scoped')];s.profiles[0].response=[]});
   const tabId=await popup.evaluate(async url=>(await chrome.tabs.query({url:url+'/*'}))[0].id,base);
   await popup.evaluate(async id=>chrome.tabs.update(id,{active:true}),tabId);
-  await popup.getByRole('button',{name:'Current tab only',exact:true}).click();await waitApplied();
+  await popup.getByRole('button',{name:'Tab scope',exact:true}).click();await popup.getByRole('menuitemradio',{name:/^Current tab only/}).click();await waitApplied();
   const other=await context.newPage();await other.goto(base+'/page');
   assert.equal((await echo(tab)).body.headers['x-headerly-test'],'tab-scoped');assert.equal((await echo(other)).body.headers['x-headerly-test'],undefined);pass('Current-tab button binds the real tab ID');
   await tab.close();await popup.waitForFunction(()=>document.querySelector('#head-state').textContent==='Paused');assert.equal((await echo(other)).body.headers['x-headerly-test'],undefined);pass('Closing bound tab pauses without widening scope');
@@ -100,7 +100,7 @@ async function echo(tab,pathname='/echo',options={}){
   await popup.getByLabel('Request header 3 name',{exact:true}).fill('X-Uncommitted');await popup.getByLabel('Request header 3 value',{exact:true}).fill('draft-only');
   await popup.waitForFunction(async()=>{const s=(await chrome.runtime.sendMessage({type:'headerly:get'})).state;return s.profiles[0].request.some(h=>h.value==='draft-only')});
   const storage=await getState();assert(!storage.profiles[0].committed.request.some(h=>h.name==='X-Uncommitted'));pass('Draft persistence does not prematurely apply unfinished rows');
-  await popup.screenshot({path:path.resolve('outputs/headerly-installed.png')});
+  await popup.screenshot({path:path.resolve('work/headerly-regression.png')});
   assert.deepEqual(errors,[]);
   await context.close();context=null;
   await start();const restarted=await context.newPage();await restarted.goto(base+'/page');

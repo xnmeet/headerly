@@ -1,0 +1,4 @@
+#smooth-content{display:flow-root;width:100%}
+/* Fixed dialogs and the keyboard skip link remain outside the transformed content. */
+#smooth-wrapper{overflow:clip!important}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}

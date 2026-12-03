@@ -14,7 +14,7 @@ Headerly uses Chrome's declarative network rules to apply your configuration to 
 
 Values in the Cookie section, and header values whose names match Authorization, Cookie, Token, API Key or Secret, are kept in browser-session storage and session network rules rather than persistent extension storage. These values are cleared and their rows disabled after the browser session ends. Header names, notes and filters may remain stored locally. Sensitive values under other custom names are not automatically detected and can persist locally; avoid putting secrets in notes or non-sensitive fields.
 
-Cookie rows replace the entire Cookie request header for matching requests. They do not modify the browser's cookie database or merge existing cookies. Values you configure are sent to the destination websites selected by your rules as part of normal requests; response-header rules change the headers presented to the browser. Limit your rules to the sites where you intend to use them.
+Cookie rules modify outgoing request headers, not the browser cookie database. Append retains existing cookies and may produce duplicate names; replace sends only configured cookies. Values you configure are sent to the destination websites selected by your rules as part of normal requests; response-header rules change the headers presented to the browser. Limit your rules to the sites where you intend to use them.
 
 ## No developer collection or sale
 
@@ -31,6 +31,8 @@ Import and export are initiated by you. Export removes recognized sensitive head
 You can remove rows and profiles inside Headerly, or reset all profiles from its menu. Recent header names and language/theme preferences are stored separately from profiles. Uninstalling Headerly removes its extension storage. Copies you export or share are outside the extension's control.
 
 ## Permissions
+
+- **nativeMessaging (1.10+):** connects to an optional local host installed by you for Agent commands. No host is installed automatically. The bridge uses a local Unix socket, not a public network service. Processes running as your OS user can read or modify configurations through it; known sensitive values are masked by default, with targeted reads available. Agent tools may have their own data policies. Remove the host registration and reload Headerly to disable this access. Local request receipts and restoration metadata are bounded and retained only for the browser session.
 
 - **storage:** saves your configuration, recent header names and preferences locally, and holds sensitive values for the current browser session.
 - **declarativeNetRequestWithHostAccess:** applies your configured header modifications using Chrome's built-in declarative network rules.
