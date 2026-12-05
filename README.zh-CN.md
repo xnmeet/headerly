@@ -10,12 +10,12 @@
 
 [![官网](https://img.shields.io/badge/Website-headerly.vercel.app-222222?style=flat-square)](https://headerly.vercel.app/)
 [![最新版本](https://img.shields.io/github/v/release/xnmeet/headerly?style=flat-square&color=222222&label=Release)](https://github.com/xnmeet/headerly/releases/latest)
-[![Chrome Web Store — 待上架](https://img.shields.io/badge/Chrome_Web_Store-Coming_soon-777777?style=flat-square)](#安装)
+[![Chrome 应用商店](https://img.shields.io/badge/Chrome_Web_Store-Install-222222?style=flat-square)](https://chromewebstore.google.com/detail/headerly/lpfhgnobepfmokbmeojgfgaonfohgobl)
 ![Chrome 120+ · Manifest V3](https://img.shields.io/badge/Chrome-120%2B_%C2%B7_MV3-777777?style=flat-square)
 
 [English](README.md) · **简体中文**
 
-[在线体验](https://headerly.vercel.app/) · [下载 ZIP](https://github.com/xnmeet/headerly/releases/latest) · [反馈问题](https://github.com/xnmeet/headerly/issues)
+[Chrome 应用商店](https://chromewebstore.google.com/detail/headerly/lpfhgnobepfmokbmeojgfgaonfohgobl) · [在线体验](https://headerly.vercel.app/) · [下载 ZIP](https://github.com/xnmeet/headerly/releases/latest) · [反馈问题](https://github.com/xnmeet/headerly/issues)
 
 </div>
 
@@ -48,7 +48,9 @@
 
 ## 安装
 
-**Chrome 应用商店：待上架。** 当前请通过 ZIP 安装。
+**[从 Chrome 应用商店安装](https://chromewebstore.google.com/detail/headerly/lpfhgnobepfmokbmeojgfgaonfohgobl)。** 商店与 GitHub 发布版可能不同，请以各自页面显示的版本为准。
+
+如需手动安装最新 GitHub ZIP 发布版：
 
 1. 从 [GitHub Releases](https://github.com/xnmeet/headerly/releases/latest) 下载 **`Headerly-1.10.0.zip`**。请选择插件 ZIP，而不是落地页 ZIP 或 GitHub 自动生成的源码压缩包。
 2. 解压到一个保留使用的文件夹。

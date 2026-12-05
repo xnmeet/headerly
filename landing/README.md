@@ -29,7 +29,7 @@ No internal network, company service, authentication, or backend is required to 
 - Bilingual feature copy covers bulk header/cURL paste, last-enabled duplicate header precedence, redirect modes, Query, CSP, selected tabs/groups/windows, filters, and supported Env JSON/JSON5 and ModHeader imports. Only the active profile runs; no Mock or internal environment compatibility is claimed.
 - Popup / overlay / workspace section links to the full editor preview. FAQ clarifies Cookie append versus replace, whole-policy CSP replacement, Chrome 145+ page-domain filtering, import limitations, and sharing privacy.
 - ZIP download links use a same-origin static file under `downloads/`, deployed together with the Goofy preview. The archive contains the extension manifest at its root for unpacked installation.
-- The Chrome Web Store entry is disabled and labeled Coming soon. Only enable `release.storeAvailable` in `release.tsx` after the listing is publicly available.
+- The Chrome Web Store entry links to the public Headerly listing. Store availability is independent of the latest GitHub ZIP release; the installation guide explains that their versions may differ.
 - An English/Chinese installation guide explains how to load the extracted extension in desktop Chrome.
 - Privacy and contact links use the existing public policy and support address.
 - Demo content uses `example.com` and non-sensitive sample headers only.

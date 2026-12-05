@@ -10,12 +10,12 @@ Edit headers, switch environments, and share your setup — right from your brow
 
 [![Website](https://img.shields.io/badge/Website-headerly.vercel.app-222222?style=flat-square)](https://headerly.vercel.app/)
 [![Release](https://img.shields.io/github/v/release/xnmeet/headerly?style=flat-square&color=222222&label=Release)](https://github.com/xnmeet/headerly/releases/latest)
-[![Chrome Web Store — Coming soon](https://img.shields.io/badge/Chrome_Web_Store-Coming_soon-777777?style=flat-square)](#install)
+[![Chrome Web Store](https://img.shields.io/badge/Chrome_Web_Store-Install-222222?style=flat-square)](https://chromewebstore.google.com/detail/headerly/lpfhgnobepfmokbmeojgfgaonfohgobl)
 ![Chrome 120+ · Manifest V3](https://img.shields.io/badge/Chrome-120%2B_%C2%B7_MV3-777777?style=flat-square)
 
 **English** · [简体中文](README.zh-CN.md)
 
-[Live demo](https://headerly.vercel.app/) · [Download ZIP](https://github.com/xnmeet/headerly/releases/latest) · [Report an issue](https://github.com/xnmeet/headerly/issues)
+[Chrome Web Store](https://chromewebstore.google.com/detail/headerly/lpfhgnobepfmokbmeojgfgaonfohgobl) · [Live demo](https://headerly.vercel.app/) · [Download ZIP](https://github.com/xnmeet/headerly/releases/latest) · [Report an issue](https://github.com/xnmeet/headerly/issues)
 
 </div>
 
@@ -48,7 +48,9 @@ Choose **More → Opening mode** to switch between overlay and popup. Use the ex
 
 ## Install
 
-**Chrome Web Store: coming soon.** Use the ZIP release for now.
+**[Install from the Chrome Web Store](https://chromewebstore.google.com/detail/headerly/lpfhgnobepfmokbmeojgfgaonfohgobl).** Store and GitHub release versions may differ; check each listing for its current version.
+
+To install the latest GitHub ZIP release manually:
 
 1. Download **`Headerly-1.10.0.zip`** from [GitHub Releases](https://github.com/xnmeet/headerly/releases/latest). Choose the extension ZIP, not the landing-page ZIP or GitHub's source archive.
 2. Extract it to a folder you will keep.
