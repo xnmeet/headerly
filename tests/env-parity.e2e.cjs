@@ -3,7 +3,7 @@ const {chromium}=require('playwright'),http=require('node:http'),fs=require('nod
 const C=require('../extension/core.js');
 let context,server,dir;const checks=[],timings={};const pass=name=>{checks.push(name);console.log('PASS '+name)};
 (async()=>{
-  server=http.createServer((req,res)=>{res.setHeader('Cache-Control','no-store');res.setHeader('Access-Control-Allow-Origin','*');if(req.url.startsWith('/page')){res.setHeader('Content-Type','text/html');res.end('<title>Local scope test</title>Scope test');return}res.setHeader('Content-Type','application/json');res.end(JSON.stringify({url:req.url,headers:req.headers}))});
+  server=http.createServer((req,res)=>{res.setHeader('Cache-Control','no-store');res.setHeader('Access-Control-Allow-Origin','*');if(req.url==='/favicon.svg'){res.setHeader('Content-Type','image/svg+xml');res.end('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><rect width="16" height="16" rx="4" fill="#4488cc"/></svg>');return}if(req.url.startsWith('/page')){res.setHeader('Content-Type','text/html');res.end('<title>Local scope test</title><link rel="icon" href="/favicon.svg">Scope test');return}res.setHeader('Content-Type','application/json');res.end(JSON.stringify({url:req.url,headers:req.headers}))});
   await new Promise(r=>server.listen(0,r));const base='http://127.0.0.1:'+server.address().port;
   dir=await fs.mkdtemp('/tmp/headerly-env-parity-');const cold=performance.now();
   context=await chromium.launchPersistentContext(dir,{channel:'chromium',headless:true,viewport:{width:640,height:600},args:[`--disable-extensions-except=${path.resolve('outputs/extension')}`,`--load-extension=${path.resolve('outputs/extension')}`]});
@@ -14,6 +14,31 @@ let context,server,dir;const checks=[],timings={};const pass=name=>{checks.push(
   const state=()=>popup.evaluate(async()=>{const r=await chrome.runtime.sendMessage({type:'headerly:get'});if(!r.ok)throw Error(r.error);return r.state});
   const configure=async(edit,ok=true)=>{const s=await state();edit(s.profiles.find(p=>p.id===s.active),s);const start=performance.now();const r=await popup.evaluate(s=>chrome.runtime.sendMessage({type:'headerly:update',state:s,revision:s.revision,apply:true}),s);timings.lastApplyMs=Math.round(performance.now()-start);if(ok){if(!r.ok)console.log(await worker.evaluate(async s=>{try{return await Promise.all(HeaderlyScope.rules(HeaderlyCore.compile(s.profiles.find(p=>p.id===s.active))).map(async r=>({regex:r.condition.regexFilter,supported:await chrome.declarativeNetRequest.isRegexSupported({regex:r.condition.regexFilter,isCaseSensitive:true,requireCapturing:!!r.action.redirect?.regexSubstitution})})))}catch(e){return e.message}},s));assert(r.ok,r.error);assert.equal(r.state.profiles.find(p=>p.id===s.active).error,'')}return r};
   const page=await context.newPage(),other=await context.newPage();await page.goto(base+'/page/one');await other.goto(base+'/page/two');
+  await popup.waitForFunction(async()=>{const r=await chrome.runtime.sendMessage({type:'headerly:scope-options'});return r.tabs.some(t=>t.favIconUrl?.endsWith('/favicon.svg'))});
+  await popup.getByRole('button',{name:'Tab scope',exact:true}).click();await popup.getByRole('menuitemradio',{name:'Selected tabs…',exact:false}).click();
+  const scopeDialog=popup.getByRole('dialog');await scopeDialog.getByRole('textbox',{name:'Search scope'}).waitFor();
+  const favicon=scopeDialog.locator('img').first();await favicon.waitFor();await popup.waitForFunction(()=>document.querySelector('[role="dialog"] img')?.naturalWidth>0);
+  assert((await favicon.getAttribute('src')).includes('/_favicon/'));
+  await favicon.dispatchEvent('error');await popup.waitForFunction(()=>document.querySelector('[role="dialog"] img')?.src.startsWith('http://'));
+  await scopeDialog.locator('img').first().dispatchEvent('error');assert.equal(await scopeDialog.locator('label').first().locator('svg.lucide-globe2, svg.lucide-globe-2').count(),1);pass('Tab icons prefer Chrome cache, then direct favicon, then fallback');
+  await scopeDialog.getByRole('button',{name:'Cancel',exact:true}).click();
+  await popup.evaluate(()=>{const send=chrome.runtime.sendMessage.bind(chrome.runtime);chrome.runtime.sendMessage=async message=>{const reply=await send(message);if(message.type==='headerly:scope-options')reply.tabs=reply.tabs.map(({favIconUrl,...tab})=>tab);return reply}});
+  await popup.getByRole('button',{name:'Tab scope',exact:true}).click();await popup.getByRole('menuitemradio',{name:'Selected tabs…',exact:false}).click();
+  await popup.waitForFunction(()=>document.querySelector('[role="dialog"] img')?.naturalWidth>0);
+  assert((await scopeDialog.locator('img').first().getAttribute('src')).includes('/_favicon/'));pass('Cached site icons load even when the worker omits favIconUrl');
+  await scopeDialog.getByRole('button',{name:'Tab groups',exact:true}).click();await scopeDialog.getByRole('button',{name:'Allow tab groups'}).waitFor();
+  assert.equal(await scopeDialog.getByRole('textbox',{name:'Search scope'}).count(),0);
+  assert.equal(await scopeDialog.getByRole('button',{name:'Allow tab groups'}).getAttribute('data-variant'),'default');
+  assert(await scopeDialog.getByRole('button',{name:'Apply',exact:true}).isDisabled());
+  // Exercise permission outcomes without granting anything in the user's browser.
+  await popup.evaluate(()=>{chrome.permissions.request=async()=>false});await scopeDialog.getByRole('button',{name:'Allow tab groups'}).click();
+  await scopeDialog.getByRole('alert').filter({hasText:'Tab group access was not granted.'}).waitFor();assert.equal(await scopeDialog.getByRole('textbox',{name:'Search scope'}).count(),0);pass('Unauthorized groups show a primary permission entry; denial keeps search hidden');
+  await fs.mkdir('work',{recursive:true});await popup.screenshot({path:'work/scope-permission-dark.png',animations:'disabled'});
+  await popup.evaluate(()=>{const send=chrome.runtime.sendMessage.bind(chrome.runtime);chrome.permissions.request=async()=>true;chrome.runtime.sendMessage=async message=>{const reply=await send(message);return message.type==='headerly:scope-options'?{...reply,groupPermission:true,groups:[{id:12,title:'Design review',windowId:1}]}:reply}});
+  await scopeDialog.getByRole('button',{name:'Allow tab groups'}).click();await scopeDialog.getByRole('textbox',{name:'Search scope'}).waitFor();
+  assert.equal(await scopeDialog.getByRole('button',{name:'Allow tab groups'}).count(),0);await scopeDialog.getByRole('checkbox',{name:'Design review'}).waitFor();
+  await scopeDialog.getByRole('textbox',{name:'Search scope'}).fill('no match');await scopeDialog.getByText('No matching results',{exact:true}).waitFor();pass('Granted permission reloads groups, replaces onboarding with searchable choices');
+  await popup.reload();await popup.getByRole('button',{name:'Add rule',exact:true}).waitFor();
   const echo=(p=page,tail='/api/echo')=>p.evaluate(async url=>(await fetch(url)).json(),base+tail);
   const waitHeader=async(p,expected)=>{const start=performance.now();let actual;do{actual=(await echo(p)).headers['x-test'];if(actual===expected)return;await new Promise(r=>setTimeout(r,25))}while(performance.now()-start<2000);assert.equal(actual,expected)};
   const filter=(type,value)=>({id:C.id(),type,value,enabled:true});
@@ -53,11 +78,29 @@ let context,server,dir;const checks=[],timings={};const pass=name=>{checks.push(
   await configure((p,s)=>{s.paused=false;p.tabScope={mode:'selected',tabs:[one],groups:[],windows:[]}});assert.equal((await echo(page,'/API/echo')).headers['x-imported'],'yes');pass('Env imports retain case-insensitive URL matching');
   await popup.evaluate(()=>chrome.storage.local.set({'headerly.locale':'zh','headerly.theme':'light'}));await popup.reload();await popup.getByRole('button',{name:'添加规则',exact:true}).waitFor();
   await popup.getByRole('button',{name:'标签页范围',exact:true}).click();await popup.getByRole('menuitemradio',{name:'自选标签页…',exact:false}).click();await popup.getByRole('dialog').waitFor();
-  await popup.getByRole('menu').waitFor({state:'hidden'});await popup.screenshot({path:'work/env-scope-picker-light-zh.png',animations:'disabled'});await popup.getByRole('button',{name:'取消',exact:true}).click();
+  await popup.getByRole('menu').waitFor({state:'hidden'});await popup.screenshot({path:'work/env-scope-picker-light-zh.png',animations:'disabled'});
+  await scopeDialog.getByRole('button',{name:'标签组',exact:true}).click();await scopeDialog.getByRole('button',{name:'允许读取标签组'}).waitFor();
+  assert.equal(await scopeDialog.getByRole('textbox',{name:'搜索范围'}).count(),0);await scopeDialog.getByRole('button',{name:'允许读取标签组'}).waitFor();
+  await popup.screenshot({path:'work/scope-permission-light-zh.png',animations:'disabled'});await popup.getByRole('button',{name:'取消',exact:true}).click();
   await popup.evaluate(()=>chrome.storage.local.set({'headerly.locale':'en','headerly.theme':'dark'}));await popup.reload();await popup.getByRole('button',{name:'Add rule',exact:true}).waitFor();pass('Scope UI uses existing light/dark themes and Chinese translations');
   await configure((p,s)=>{s.paused=false;delete p.tabScope;p.filters=[];p.request=[C.row('X-Test','one')]});
   const warm=[];for(let i=0;i<5;i++){const start=performance.now();await popup.reload();await popup.getByRole('button',{name:'Add rule',exact:true}).waitFor();warm.push(Math.round(performance.now()-start))}timings.warmPopupMs=warm;
   const apply=[];for(let i=0;i<20;i++){await configure(p=>{p.request=[C.row('X-Test',String(i))]});apply.push(timings.lastApplyMs)}apply.sort((a,b)=>a-b);timings.applyP50Ms=apply[9];timings.applyP95Ms=apply[18];
   await configure(p=>{p.request=Array.from({length:100},(_,i)=>C.row('X-Bench-'+i,String(i)))});timings.hundredRowsApplyMs=timings.lastApplyMs;assert.equal((await echo()).headers['x-bench-99'],'99');pass('100-row profile compiles and reaches the local receiver');
+  if(process.env.HEADERLY_CHECK_PUBLIC_ICONS==='1'){
+    await configure((p,s)=>{s.paused=true;p.request=[];delete p.tabScope});
+    for(const url of ['https://github.com/','https://developer.chrome.com/']){
+      const site=await context.newPage();await site.goto(url,{waitUntil:'domcontentloaded'});
+    }
+    await popup.waitForFunction(async()=>{const tabs=await chrome.tabs.query({});return ['github.com','developer.chrome.com'].every(host=>tabs.some(t=>t.url?.startsWith('https://'+host+'/')&&t.favIconUrl))});
+    await popup.reload();await popup.getByRole('button',{name:'Tab scope',exact:true}).click();await popup.getByRole('menuitemradio',{name:'Selected tabs…',exact:false}).click();
+    for(const host of ['github.com','developer.chrome.com']){
+      const icon=scopeDialog.locator('label').filter({has:popup.getByText(host,{exact:true})}).locator('img');
+      await icon.scrollIntoViewIfNeeded();await icon.evaluate(img=>img.decode());
+      assert((await icon.getAttribute('src')).includes('/_favicon/'));
+      const pixels=await icon.evaluate(img=>{const c=document.createElement('canvas');c.width=c.height=32;const x=c.getContext('2d');x.drawImage(img,0,0,32,32);return new Set(x.getImageData(0,0,32,32).data).size});assert(pixels>2);
+    }
+    await popup.screenshot({path:'work/scope-public-favicons.png',animations:'disabled'});pass('GitHub and Chrome developer website icons load from the browser cache');
+  }
   assert.deepEqual(errors,[]);const result={browser:context.browser().version(),checks,timings};await fs.writeFile('work/env-parity-verification.json',JSON.stringify(result,null,2));console.log(JSON.stringify(result));
 })().catch(e=>{console.error(e);process.exitCode=1}).finally(async()=>{if(context)await context.close();if(server)await new Promise(r=>server.close(r));if(dir)await fs.rm(dir,{recursive:true,force:true})});

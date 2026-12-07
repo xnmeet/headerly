@@ -39,7 +39,7 @@ chrome.runtime.onMessage.addListener((message, sender, respond) => {
       const tabs=(await chrome.tabs.query({})).filter(t=>/^https?:/.test(t.url||''));
       const permitted=await chrome.permissions.contains({permissions:['tabGroups']});
       const groups=permitted?await chrome.tabGroups.query({}):[];
-      return {ok:true,tabs:tabs.map(t=>({id:t.id,windowId:t.windowId,title:t.title||new URL(t.url).hostname,url:t.url})),groups:groups.map(g=>({id:g.id,title:g.title||String(g.id),windowId:g.windowId})),groupPermission:permitted};
+      return {ok:true,tabs:tabs.map(t=>({id:t.id,windowId:t.windowId,title:t.title||new URL(t.url).hostname,url:t.url,favIconUrl:t.favIconUrl})),groups:groups.map(g=>({id:g.id,title:g.title||String(g.id),windowId:g.windowId})),groupPermission:permitted};
     }
     if (message.type === 'headerly:remember-name') {
       const previous = (await chrome.storage.local.get(HeaderlyHistory.KEY))[HeaderlyHistory.KEY];

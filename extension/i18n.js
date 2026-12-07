@@ -13,6 +13,8 @@
     'Choose tabs, tab groups or windows. Filters still apply.':'选择标签页、标签组或窗口，仍受过滤条件限制。',
     'Selections are combined. No selection means no requests are changed.':'任一选中范围均可生效；未选择时不修改请求。',
     'Tab group access was not granted.':'尚未授权读取标签组。',
+    'Allow Headerly to read tab groups so you can choose where these rules apply.':'授权读取浏览器标签组，即可选择让规则在哪些标签组生效。',
+    'Waiting for permission…':'等待授权…','No tab groups':'暂无标签组','No matching results':'没有匹配的结果',
     'Paste Headerly, Env or ModHeader JSON. Imported profiles stay paused; tab selections must be rebound.':'粘贴 Headerly、Env 或 ModHeader JSON。导入后保持暂停，标签页范围需要重新选择。',
     'Invalid tab selection.':'标签页选择无效。',
     'Use an ASCII RE2 pattern up to 1024 characters.':'请使用不超过 1024 个 ASCII 字符的 RE2 正则。',

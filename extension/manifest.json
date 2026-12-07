@@ -5,7 +5,7 @@
   "minimum_chrome_version": "120",
   "default_locale": "en",
   "description": "__MSG_extensionDescription__",
-  "permissions": ["storage", "declarativeNetRequestWithHostAccess", "scripting", "nativeMessaging"],
+  "permissions": ["storage", "declarativeNetRequestWithHostAccess", "scripting", "nativeMessaging", "favicon"],
    "optional_permissions": ["tabGroups"],
   "web_accessible_resources": [{"resources":["overlay.html"],"matches":["http://*/*","https://*/*"]}],
   "host_permissions": ["http://*/*", "https://*/*"],
